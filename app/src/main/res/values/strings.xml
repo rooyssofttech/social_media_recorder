@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Social Media Recorder</string>
+    <string name="app_tagline">Real-Time Live Screen &amp; Internal Audio Broadcast</string>
+    <string name="stream_only_notice">Stream-Only Engine • Internal Audio Only • Mic &amp; Local MP4 Disabled</string>
+    <string name="internal_audio_unavailable">Internal audio capture is unavailable for this application or media source.</string>
+
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_platforms">Platforms</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="action_start_streaming">Start Streaming</string>
+    <string name="action_stop_streaming">Stop Streaming</string>
+    <string name="action_launch_overlay">Show Floating Controller</string>
+    <string name="action_hide_overlay">Hide Floating Controller</string>
+</resources>

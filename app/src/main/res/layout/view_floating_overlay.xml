@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <!-- Expanded Floating Controller -->
+    <LinearLayout
+        android:id="@+id/overlay_expanded_container"
+        android:layout_width="228dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_overlay_panel"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:id="@+id/overlay_drag_handle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="6dp">
+
+            <View
+                android:id="@+id/overlay_live_dot"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:background="@drawable/bg_status_dot_idle" />
+
+            <TextView
+                android:id="@+id/overlay_status_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="IDLE"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/overlay_timer_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="00:00"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/overlay_platform_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Facebook Live"
+            android:textColor="@color/accent_secondary"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/overlay_network_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Net: Online"
+                android:textColor="@color/status_ok"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/overlay_audio_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:text="Audio: Standby"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/overlay_btn_start_stop"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_overlay_primary_btn"
+                android:contentDescription="Start Streaming"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_play" />
+
+            <ImageButton
+                android:id="@+id/overlay_btn_pause_resume"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_overlay_icon_btn"
+                android:contentDescription="Pause Streaming"
+                android:padding="7dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_pause"
+                android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/overlay_btn_resize"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_overlay_icon_btn"
+                android:contentDescription="Resize Controller"
+                android:padding="7dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_resize" />
+
+            <ImageButton
+                android:id="@+id/overlay_btn_minimize"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_overlay_icon_btn"
+                android:contentDescription="Minimize Controller"
+                android:padding="7dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_minimize" />
+
+            <ImageButton
+                android:id="@+id/overlay_btn_close"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_overlay_icon_btn"
+                android:contentDescription="Close Controller"
+                android:padding="7dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Minimized Pill Controller -->
+    <LinearLayout
+        android:id="@+id/overlay_minimized_container"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_overlay_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/overlay_mini_dot"
+            android:layout_width="9dp"
+            android:layout_height="9dp"
+            android:background="@drawable/bg_status_dot_idle" />
+
+        <TextView
+            android:id="@+id/overlay_mini_timer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:text="Idle"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/overlay_btn_expand"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="@drawable/bg_overlay_icon_btn"
+            android:contentDescription="Expand Controller"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_resize" />
+    </LinearLayout>
+
+</FrameLayout>
