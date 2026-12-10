@@ -25,16 +25,20 @@ public final class ActivityVideoPlayerBinding implements ViewBinding {
   public final ImageButton btnShare;
 
   @NonNull
+  public final ImageButton btnTrimCrop;
+
+  @NonNull
   public final MaterialToolbar toolbar;
 
   @NonNull
   public final VideoView videoView;
 
   private ActivityVideoPlayerBinding(@NonNull ConstraintLayout rootView,
-      @NonNull ImageButton btnShare, @NonNull MaterialToolbar toolbar,
-      @NonNull VideoView videoView) {
+      @NonNull ImageButton btnShare, @NonNull ImageButton btnTrimCrop,
+      @NonNull MaterialToolbar toolbar, @NonNull VideoView videoView) {
     this.rootView = rootView;
     this.btnShare = btnShare;
+    this.btnTrimCrop = btnTrimCrop;
     this.toolbar = toolbar;
     this.videoView = videoView;
   }
@@ -72,6 +76,12 @@ public final class ActivityVideoPlayerBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.btnTrimCrop;
+      ImageButton btnTrimCrop = ViewBindings.findChildViewById(rootView, id);
+      if (btnTrimCrop == null) {
+        break missingId;
+      }
+
       id = R.id.toolbar;
       MaterialToolbar toolbar = ViewBindings.findChildViewById(rootView, id);
       if (toolbar == null) {
@@ -84,8 +94,8 @@ public final class ActivityVideoPlayerBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityVideoPlayerBinding((ConstraintLayout) rootView, btnShare, toolbar,
-          videoView);
+      return new ActivityVideoPlayerBinding((ConstraintLayout) rootView, btnShare, btnTrimCrop,
+          toolbar, videoView);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

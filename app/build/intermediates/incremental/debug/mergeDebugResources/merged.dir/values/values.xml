@@ -2024,6 +2024,14 @@
     <string name="clear_text_end_icon_content_description">Clear text</string>
     <string name="company_name">Rooys Soft Tech</string>
     <string name="company_name_full">Company: Rooys Soft Tech</string>
+    <string name="crop_dimensions_title">Crop Width &amp; Height (Set Once)</string>
+    <string name="crop_export_success">Video saved to Movies/ScreenRecorder</string>
+    <string name="crop_gesture_hint">Drag crop bars on video (Set Once)</string>
+    <string name="crop_height_hint">Height (px)</string>
+    <string name="crop_reset">Reset</string>
+    <string name="crop_saved_once_badge">Saved (Set Once)</string>
+    <string name="crop_trim_video">Crop &amp; Trim Video</string>
+    <string name="crop_width_hint">Width (px)</string>
     <string name="developed_by">Developed by Amit Bharat</string>
     <string name="developed_by_full">Developed by: Amit Bharat</string>
     <string name="enable_watermark">Show Watermark on Recorded Video</string>
@@ -2150,6 +2158,7 @@
     <string name="notification_channel_name">Screen Recording</string>
     <string name="notification_paused_text">Recording paused. Tap Resume to continue.</string>
     <string name="notification_recording_text">Recording screen &amp; audio. Tap Stop when finished.</string>
+    <string name="open_video">Play Any Video</string>
     <string name="overlay_permission_needed">Please allow "Display over other apps" so the floating Stop button stays visible.</string>
     <string name="password_toggle_content_description">Show password</string>
     <string name="path_password_eye" translatable="false">M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z</string>

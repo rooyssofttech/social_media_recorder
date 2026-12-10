@@ -42,7 +42,7 @@
 23-->[androidx.core:core:1.13.0] C:\Users\Administrator\.gradle\caches\transforms-4\138ea0a5e6c5ddc4b750c12c13efc84a\transformed\core-1.13.0\AndroidManifest.xml:26:22-94
 24
 25    <application
-25-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:12:5-76:19
+25-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:12:5-82:19
 26        android:allowBackup="true"
 26-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:13:9-35
 27        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
@@ -128,99 +128,109 @@
 68-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:56:13-37
 69            android:parentActivityName="com.example.screenrecorder.MainActivity" />
 69-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:58:13-55
-70
-71        <service
-71-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:60:9-64:74
-72            android:name="com.example.screenrecorder.service.ScreenRecordService"
-72-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:61:13-56
-73            android:enabled="true"
-73-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:62:13-35
-74            android:exported="false"
-74-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:63:13-37
-75            android:foregroundServiceType="mediaProjection|microphone" />
-75-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:64:13-71
-76
-77        <provider
-78            android:name="androidx.core.content.FileProvider"
-78-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:67:13-62
-79            android:authorities="com.example.screenrecorder.fileprovider"
-79-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:68:13-64
-80            android:exported="false"
-80-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:69:13-37
-81            android:grantUriPermissions="true" >
-81-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:70:13-47
-82            <meta-data
-82-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:71:13-73:54
-83                android:name="android.support.FILE_PROVIDER_PATHS"
-83-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:72:17-67
-84                android:resource="@xml/file_paths" />
-84-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:73:17-51
-85        </provider>
-86        <provider
-86-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
-87            android:name="androidx.startup.InitializationProvider"
-87-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:25:13-67
-88            android:authorities="com.example.screenrecorder.androidx-startup"
-88-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:26:13-68
-89            android:exported="false" >
-89-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:27:13-37
-90            <meta-data
-90-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
-91                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-91-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:30:17-75
-92                android:value="androidx.startup" />
-92-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:31:17-49
-93            <meta-data
-93-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\Administrator\.gradle\caches\transforms-4\6148470d760cc9b71f8b8461ab8da519\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:29:13-31:52
-94                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-94-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\Administrator\.gradle\caches\transforms-4\6148470d760cc9b71f8b8461ab8da519\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:30:17-78
-95                android:value="androidx.startup" />
-95-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\Administrator\.gradle\caches\transforms-4\6148470d760cc9b71f8b8461ab8da519\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:31:17-49
-96            <meta-data
-96-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
-97                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-97-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
-98                android:value="androidx.startup" />
-98-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
-99        </provider>
-100
-101        <receiver
-101-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
-102            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-102-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
-103            android:directBootAware="false"
-103-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
-104            android:enabled="true"
-104-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
-105            android:exported="true"
-105-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
-106            android:permission="android.permission.DUMP" >
-106-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
-107            <intent-filter>
-107-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
-108                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-108-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
-108-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
-109            </intent-filter>
-110            <intent-filter>
-110-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
-111                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-111-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
-111-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
-112            </intent-filter>
-113            <intent-filter>
-113-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
-114                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-114-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
-114-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
-115            </intent-filter>
-116            <intent-filter>
-116-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
-117                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-117-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
-117-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
-118            </intent-filter>
-119        </receiver>
-120    </application>
-121
-122</manifest>
+70        <activity
+70-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:60:9-64:58
+71            android:name="com.example.screenrecorder.VideoTrimActivity"
+71-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:61:13-46
+72            android:configChanges="orientation|screenSize|screenLayout"
+72-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:63:13-72
+73            android:exported="false"
+73-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:62:13-37
+74            android:parentActivityName="com.example.screenrecorder.MainActivity" />
+74-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:64:13-55
+75
+76        <service
+76-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:66:9-70:74
+77            android:name="com.example.screenrecorder.service.ScreenRecordService"
+77-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:67:13-56
+78            android:enabled="true"
+78-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:68:13-35
+79            android:exported="false"
+79-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:69:13-37
+80            android:foregroundServiceType="mediaProjection|microphone" />
+80-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:70:13-71
+81
+82        <provider
+83            android:name="androidx.core.content.FileProvider"
+83-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:73:13-62
+84            android:authorities="com.example.screenrecorder.fileprovider"
+84-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:74:13-64
+85            android:exported="false"
+85-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:75:13-37
+86            android:grantUriPermissions="true" >
+86-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:76:13-47
+87            <meta-data
+87-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:77:13-79:54
+88                android:name="android.support.FILE_PROVIDER_PATHS"
+88-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:78:17-67
+89                android:resource="@xml/file_paths" />
+89-->D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:79:17-51
+90        </provider>
+91        <provider
+91-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
+92            android:name="androidx.startup.InitializationProvider"
+92-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:25:13-67
+93            android:authorities="com.example.screenrecorder.androidx-startup"
+93-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:26:13-68
+94            android:exported="false" >
+94-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:27:13-37
+95            <meta-data
+95-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
+96                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+96-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:30:17-75
+97                android:value="androidx.startup" />
+97-->[androidx.emoji2:emoji2:1.3.0] C:\Users\Administrator\.gradle\caches\transforms-4\c19b83fd79c9527ebd8d63c149219ae3\transformed\emoji2-1.3.0\AndroidManifest.xml:31:17-49
+98            <meta-data
+98-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\Administrator\.gradle\caches\transforms-4\6148470d760cc9b71f8b8461ab8da519\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:29:13-31:52
+99                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+99-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\Administrator\.gradle\caches\transforms-4\6148470d760cc9b71f8b8461ab8da519\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:30:17-78
+100                android:value="androidx.startup" />
+100-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\Administrator\.gradle\caches\transforms-4\6148470d760cc9b71f8b8461ab8da519\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:31:17-49
+101            <meta-data
+101-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
+102                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+102-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
+103                android:value="androidx.startup" />
+103-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
+104        </provider>
+105
+106        <receiver
+106-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
+107            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+107-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
+108            android:directBootAware="false"
+108-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
+109            android:enabled="true"
+109-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
+110            android:exported="true"
+110-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
+111            android:permission="android.permission.DUMP" >
+111-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
+112            <intent-filter>
+112-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
+113                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+113-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
+113-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
+114            </intent-filter>
+115            <intent-filter>
+115-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
+116                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+116-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
+116-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
+117            </intent-filter>
+118            <intent-filter>
+118-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
+119                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+119-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
+119-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
+120            </intent-filter>
+121            <intent-filter>
+121-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
+122                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+122-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
+122-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\transforms-4\7ff0f93ea7bfb667cf295663ca8d31a7\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
+123            </intent-filter>
+124        </receiver>
+125    </application>
+126
+127</manifest>

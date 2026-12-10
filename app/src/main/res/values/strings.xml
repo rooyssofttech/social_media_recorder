@@ -57,4 +57,13 @@
     <string name="action_settings">Settings</string>
     <string name="action_about">About</string>
     <string name="send_feedback">Send Feedback</string>
+    <string name="open_video">Play Any Video</string>
+    <string name="crop_trim_video">Crop &amp; Trim Video</string>
+    <string name="crop_dimensions_title">Crop Width &amp; Height (Set Once)</string>
+    <string name="crop_gesture_hint">Drag crop bars on video (Set Once)</string>
+    <string name="crop_width_hint">Width (px)</string>
+    <string name="crop_height_hint">Height (px)</string>
+    <string name="crop_saved_once_badge">Saved (Set Once)</string>
+    <string name="crop_reset">Reset</string>
+    <string name="crop_export_success">Video saved to Movies/ScreenRecorder</string>
 </resources>

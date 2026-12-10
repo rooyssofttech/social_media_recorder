@@ -1,20 +1,20 @@
 -- Merging decision tree log ---
 provider#androidx.core.content.FileProvider
-INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:66:9-74:20
+INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:72:9-80:20
 	android:grantUriPermissions
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:70:13-47
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:76:13-47
 	android:authorities
 		INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:68:13-64
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:74:13-64
 	android:exported
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:69:13-37
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:75:13-37
 	android:name
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:67:13-62
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:73:13-62
 manifest
-ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-78:12
-INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-78:12
-INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-78:12
-INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-78:12
+ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-84:12
+INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-84:12
+INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-84:12
+INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:2:1-84:12
 MERGED from [androidx.databinding:viewbinding:8.6.1] C:\Users\Administrator\.gradle\caches\transforms-4\b7f51d7c2ffcfd1ab1f7910c6406b6cf\transformed\viewbinding-8.6.1\AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\Administrator\.gradle\caches\transforms-4\0bbc18567fa8945e58cb8a452c92ef9e\transformed\material-1.12.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.0] C:\Users\Administrator\.gradle\caches\transforms-4\968a12313bbf44525b0fc727765707da\transformed\constraintlayout-2.2.0\AndroidManifest.xml:2:1-9:12
@@ -95,8 +95,8 @@ ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:10:5-
 	android:name
 		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:10:22-65
 application
-ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:12:5-76:19
-INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:12:5-76:19
+ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:12:5-82:19
+INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:12:5-82:19
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\Administrator\.gradle\caches\transforms-4\0bbc18567fa8945e58cb8a452c92ef9e\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\Administrator\.gradle\caches\transforms-4\0bbc18567fa8945e58cb8a452c92ef9e\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.0] C:\Users\Administrator\.gradle\caches\transforms-4\968a12313bbf44525b0fc727765707da\transformed\constraintlayout-2.2.0\AndroidManifest.xml:7:5-20
@@ -197,22 +197,32 @@ ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:54:9-
 		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:57:13-72
 	android:name
 		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:55:13-48
-service#com.example.screenrecorder.service.ScreenRecordService
-ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:60:9-64:74
-	android:enabled
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:62:13-35
+activity#com.example.screenrecorder.VideoTrimActivity
+ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:60:9-64:58
+	android:parentActivityName
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:64:13-55
 	android:exported
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:63:13-37
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:62:13-37
+	android:configChanges
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:63:13-72
+	android:name
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:61:13-46
+service#com.example.screenrecorder.service.ScreenRecordService
+ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:66:9-70:74
+	android:enabled
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:68:13-35
+	android:exported
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:69:13-37
 	android:foregroundServiceType
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:64:13-71
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:70:13-71
 	android:name
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:61:13-56
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:67:13-56
 meta-data#android.support.FILE_PROVIDER_PATHS
-ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:71:13-73:54
+ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:77:13-79:54
 	android:resource
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:73:17-51
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:79:17-51
 	android:name
-		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:72:17-67
+		ADDED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml:78:17-67
 uses-sdk
 INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from D:\_test\social_media_recorder\app\src\main\AndroidManifest.xml

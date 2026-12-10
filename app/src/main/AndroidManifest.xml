@@ -57,6 +57,12 @@
             android:configChanges="orientation|screenSize|screenLayout"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".VideoTrimActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout"
+            android:parentActivityName=".MainActivity" />
+
         <service
             android:name=".service.ScreenRecordService"
             android:enabled="true"

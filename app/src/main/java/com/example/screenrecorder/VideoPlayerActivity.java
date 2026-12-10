@@ -40,6 +40,7 @@ public class VideoPlayerActivity extends AppCompatActivity {
         }
 
         binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.btnTrimCrop.setOnClickListener(v -> openCropTrim());
         binding.btnShare.setOnClickListener(v -> shareVideo());
 
         if (videoUri == null) {
@@ -68,6 +69,20 @@ public class VideoPlayerActivity extends AppCompatActivity {
         if (binding.videoView.isPlaying()) {
             binding.videoView.pause();
         }
+    }
+
+    private void openCropTrim() {
+        if (videoUri == null) {
+            return;
+        }
+        if (binding.videoView.isPlaying()) {
+            binding.videoView.pause();
+        }
+        Intent intent = new Intent(this, VideoTrimActivity.class);
+        intent.putExtra(VideoTrimActivity.EXTRA_URI, videoUri);
+        intent.putExtra(VideoTrimActivity.EXTRA_TITLE,
+                binding.toolbar.getTitle() != null ? binding.toolbar.getTitle().toString() : "");
+        startActivity(intent);
     }
 
     private void shareVideo() {

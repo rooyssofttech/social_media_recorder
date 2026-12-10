@@ -48,6 +48,16 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    private final ActivityResultLauncher<String[]> openVideoLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    Intent intent = new Intent(this, VideoPlayerActivity.class);
+                    intent.putExtra(VideoPlayerActivity.EXTRA_URI, uri);
+                    intent.putExtra(VideoPlayerActivity.EXTRA_TITLE, getString(R.string.open_video));
+                    startActivity(intent);
+                }
+            });
+
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 Boolean audioGranted = result.getOrDefault(Manifest.permission.RECORD_AUDIO, false);
@@ -103,7 +113,10 @@ public class MainActivity extends AppCompatActivity {
 
         binding.toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.action_settings) {
+            if (id == R.id.action_open_video) {
+                openVideoLauncher.launch(new String[]{"video/*"});
+                return true;
+            } else if (id == R.id.action_settings) {
                 startActivity(new Intent(this, SettingsActivity.class));
                 return true;
             } else if (id == R.id.action_about) {
@@ -272,6 +285,16 @@ public class MainActivity extends AppCompatActivity {
                 MediaStore.Video.Media.SIZE,
                 MediaStore.Video.Media.DATE_ADDED,
                 "ScreenRec_%",
+                true,
+                list
+        );
+        queryMediaItems(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                MediaStore.Video.Media._ID,
+                MediaStore.Video.Media.DISPLAY_NAME,
+                MediaStore.Video.Media.SIZE,
+                MediaStore.Video.Media.DATE_ADDED,
+                "ScreenCrop_%",
                 true,
                 list
         );
