@@ -1,0 +1,351 @@
+package com.example.screenrecorder.service;
+
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.DisplayMetrics;
+import android.util.Log;
+import android.view.WindowManager;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+
+import com.example.screenrecorder.MainActivity;
+import com.example.screenrecorder.R;
+import com.example.screenrecorder.recorder.AudioCaptureEncoder;
+import com.example.screenrecorder.recorder.MediaMuxerWrapper;
+import com.example.screenrecorder.recorder.VideoCaptureEncoder;
+import com.example.screenrecorder.settings.WatermarkSettings;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * Foreground service managing {@link MediaProjection}, screen + audio capture with
+ * burned-in custom watermark, and the floating Stop overlay button.
+ */
+public class ScreenRecordService extends Service {
+
+    private static final String TAG = "ScreenRecordService";
+    private static final String CHANNEL_ID = "screen_record_channel";
+    private static final int NOTIFICATION_ID = 1001;
+
+    public static final String ACTION_START = "com.example.screenrecorder.ACTION_START";
+    public static final String ACTION_STOP = "com.example.screenrecorder.ACTION_STOP";
+    public static final String ACTION_STATE_CHANGED = "com.example.screenrecorder.ACTION_STATE_CHANGED";
+    public static final String EXTRA_RESULT_CODE = "extra_result_code";
+    public static final String EXTRA_RESULT_DATA = "extra_result_data";
+    public static final String EXTRA_IS_RECORDING = "extra_is_recording";
+
+    private static volatile boolean isRecording = false;
+
+    private MediaProjection mediaProjection;
+    private MediaMuxerWrapper muxerWrapper;
+    private VideoCaptureEncoder videoEncoder;
+    private AudioCaptureEncoder audioEncoder;
+    private FloatingOverlayManager overlayManager;
+    private File tempOutputFile;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    public static boolean isRecording() {
+        return isRecording;
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        createNotificationChannel();
+        overlayManager = new FloatingOverlayManager(this, this::stopRecordingAndService);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null) {
+            return START_NOT_STICKY;
+        }
+        String action = intent.getAction();
+        if (ACTION_STOP.equals(action)) {
+            stopRecordingAndService();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_START.equals(action) && !isRecording) {
+            int resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED);
+            Intent resultData = intent.getParcelableExtra(EXTRA_RESULT_DATA);
+            if (resultCode == Activity.RESULT_OK && resultData != null) {
+                startForegroundWithType();
+                startRecording(resultCode, resultData);
+            } else {
+                stopSelf();
+            }
+        }
+        return START_NOT_STICKY;
+    }
+
+    private void startForegroundWithType() {
+        Notification notification = buildNotification();
+        WatermarkSettings settings = new WatermarkSettings(this);
+        boolean usesAudio = settings.getAudioMode() != WatermarkSettings.AUDIO_NONE;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            int serviceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
+            if (usesAudio) {
+                serviceType |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+            }
+            startForeground(NOTIFICATION_ID, notification, serviceType);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIFICATION_ID, notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+        } else {
+            startForeground(NOTIFICATION_ID, notification);
+        }
+    }
+
+    private void startRecording(int resultCode, Intent resultData) {
+        try {
+            MediaProjectionManager mpm =
+                    (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+            mediaProjection = mpm.getMediaProjection(resultCode, resultData);
+            if (mediaProjection == null) {
+                stopRecordingAndService();
+                return;
+            }
+
+            mediaProjection.registerCallback(new MediaProjection.Callback() {
+                @Override
+                public void onStop() {
+                    mainHandler.post(() -> stopRecordingAndService());
+                }
+            }, mainHandler);
+
+            WatermarkSettings settings = new WatermarkSettings(this);
+            int[] dims = computeTargetResolution(settings.getVideoQuality());
+            int width = dims[0];
+            int height = dims[1];
+            int densityDpi = dims[2];
+
+            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+            File cacheDir = new File(getCacheDir(), "recordings");
+            if (!cacheDir.exists()) {
+                cacheDir.mkdirs();
+            }
+            tempOutputFile = new File(cacheDir, "ScreenRec_" + timestamp + ".mp4");
+
+            int audioMode = settings.getAudioMode();
+            boolean hasAudio = audioMode != WatermarkSettings.AUDIO_NONE;
+            long startTimeNs = System.nanoTime();
+
+            muxerWrapper = new MediaMuxerWrapper(tempOutputFile.getAbsolutePath(), hasAudio);
+            videoEncoder = new VideoCaptureEncoder(
+                    width, height, densityDpi,
+                    30, 8_000_000,
+                    mediaProjection, muxerWrapper, settings, startTimeNs
+            );
+            videoEncoder.start();
+
+            if (hasAudio) {
+                audioEncoder = new AudioCaptureEncoder(audioMode, mediaProjection, muxerWrapper, startTimeNs);
+                audioEncoder.start();
+            }
+
+            isRecording = true;
+            broadcastState(true);
+
+            if (Settings.canDrawOverlays(this)) {
+                overlayManager.show();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to start recording", e);
+            Toast.makeText(this, getString(R.string.error_start_recording), Toast.LENGTH_LONG).show();
+            stopRecordingAndService();
+        }
+    }
+
+    private int[] computeTargetResolution(int quality) {
+        WindowManager wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+        DisplayMetrics metrics = new DisplayMetrics();
+        wm.getDefaultDisplay().getRealMetrics(metrics);
+
+        int rawW = metrics.widthPixels;
+        int rawH = metrics.heightPixels;
+        int maxShortSide = (quality == WatermarkSettings.QUALITY_720P) ? 720 : 1080;
+
+        int shortSide = Math.min(rawW, rawH);
+        float scale = (shortSide > maxShortSide) ? (maxShortSide / (float) shortSide) : 1.0f;
+
+        int targetW = Math.round(rawW * scale);
+        int targetH = Math.round(rawH * scale);
+        targetW = Math.max(16, (targetW / 16) * 16);
+        targetH = Math.max(16, (targetH / 16) * 16);
+
+        return new int[]{targetW, targetH, metrics.densityDpi};
+    }
+
+    public void stopRecordingAndService() {
+        if (!isRecording && mediaProjection == null) {
+            stopSelf();
+            return;
+        }
+        isRecording = false;
+        mainHandler.post(() -> {
+            if (overlayManager != null) {
+                overlayManager.hide();
+            }
+        });
+
+        new Thread(() -> {
+            try {
+                if (videoEncoder != null) {
+                    videoEncoder.stop();
+                    videoEncoder = null;
+                }
+                if (audioEncoder != null) {
+                    audioEncoder.stop();
+                    audioEncoder = null;
+                }
+                if (muxerWrapper != null) {
+                    muxerWrapper.forceStop();
+                    muxerWrapper = null;
+                }
+                if (mediaProjection != null) {
+                    mediaProjection.stop();
+                    mediaProjection = null;
+                }
+                boolean saved = saveToMediaStore(tempOutputFile);
+                mainHandler.post(() -> {
+                    Toast.makeText(
+                            getApplicationContext(),
+                            saved ? getString(R.string.recording_saved) : getString(R.string.error_save_recording),
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    broadcastState(false);
+                    stopForeground(STOP_FOREGROUND_REMOVE);
+                    stopSelf();
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Error stopping recording", e);
+                mainHandler.post(() -> {
+                    broadcastState(false);
+                    stopForeground(STOP_FOREGROUND_REMOVE);
+                    stopSelf();
+                });
+            }
+        }, "StopRecordingThread").start();
+    }
+
+    private boolean saveToMediaStore(File sourceFile) {
+        if (sourceFile == null || !sourceFile.exists() || sourceFile.length() == 0) {
+            return false;
+        }
+        ContentResolver resolver = getContentResolver();
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Video.Media.DISPLAY_NAME, sourceFile.getName());
+        values.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+        values.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/ScreenRecorder");
+        values.put(MediaStore.Video.Media.IS_PENDING, 1);
+
+        Uri uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) {
+            return false;
+        }
+        try (FileInputStream in = new FileInputStream(sourceFile);
+             OutputStream out = resolver.openOutputStream(uri)) {
+            if (out == null) {
+                return false;
+            }
+            byte[] buf = new byte[16384];
+            int len;
+            while ((len = in.read(buf)) != -1) {
+                out.write(buf, 0, len);
+            }
+            values.clear();
+            values.put(MediaStore.Video.Media.IS_PENDING, 0);
+            resolver.update(uri, values, null, null);
+            sourceFile.delete();
+            return true;
+        } catch (IOException e) {
+            Log.e(TAG, "Failed saving to MediaStore", e);
+            return false;
+        }
+    }
+
+    private void broadcastState(boolean recording) {
+        Intent intent = new Intent(ACTION_STATE_CHANGED);
+        intent.setPackage(getPackageName());
+        intent.putExtra(EXTRA_IS_RECORDING, recording);
+        sendBroadcast(intent);
+    }
+
+    private Notification buildNotification() {
+        Intent openIntent = new Intent(this, MainActivity.class);
+        PendingIntent openPending = PendingIntent.getActivity(
+                this, 0, openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        Intent stopIntent = new Intent(this, ScreenRecordService.class);
+        stopIntent.setAction(ACTION_STOP);
+        PendingIntent stopPending = PendingIntent.getService(
+                this, 1, stopIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        return new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle(getString(R.string.app_name))
+                .setContentText(getString(R.string.notification_recording_text))
+                .setSmallIcon(R.drawable.ic_record_dot)
+                .setOngoing(true)
+                .setContentIntent(openPending)
+                .addAction(R.drawable.ic_stop, getString(R.string.stop_recording), stopPending)
+                .build();
+    }
+
+    private void createNotificationChannel() {
+        NotificationChannel channel = new NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.notification_channel_name),
+                NotificationManager.IMPORTANCE_LOW
+        );
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm != null) {
+            nm.createNotificationChannel(channel);
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (overlayManager != null) {
+            overlayManager.hide();
+        }
+        super.onDestroy();
+    }
+
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

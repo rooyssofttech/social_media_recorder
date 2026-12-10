@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_settings.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_settings.xml"
+    },
+    {
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/overlay_recording.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/overlay_recording.xml"
+    },
+    {
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/item_recording.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/item_recording.xml"
+    },
+    {
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_main.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_main.xml"
+    }
+]

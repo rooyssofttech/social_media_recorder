@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screen Recorder</string>
+    <string name="settings_title">Recorder &amp; Watermark Settings</string>
+    <string name="start_recording">Start Recording</string>
+    <string name="stop_recording">Stop Recording</string>
+    <string name="recording_in_progress">Recording in progress…</string>
+    <string name="ready_to_record">Ready to Record</string>
+    <string name="recent_recordings">Recorded Videos</string>
+    <string name="no_recordings_yet">No recordings yet. Tap Start Recording to capture your screen &amp; movie audio.</string>
+    <string name="notification_channel_name">Screen Recording</string>
+    <string name="notification_recording_text">Recording screen &amp; audio. Tap Stop when finished.</string>
+    <string name="recording_saved">Video saved to Movies/ScreenRecorder</string>
+    <string name="error_start_recording">Unable to start screen recording</string>
+    <string name="error_save_recording">Failed to save recorded video</string>
+    <string name="overlay_permission_needed">Please allow "Display over other apps" so the floating Stop button stays visible.</string>
+    <string name="audio_permission_needed">Audio permission is required to record movie/device audio.</string>
+    <string name="watermark_section">Custom Video Watermark</string>
+    <string name="enable_watermark">Show Watermark on Recorded Video</string>
+    <string name="watermark_text_hint">Watermark Text</string>
+    <string name="watermark_position">Position</string>
+    <string name="watermark_size">Text Size</string>
+    <string name="watermark_opacity">Opacity</string>
+    <string name="watermark_color">Text Color</string>
+    <string name="audio_section">Audio Capture Source</string>
+    <string name="audio_internal">Internal Audio (Movies &amp; Media)</string>
+    <string name="audio_internal_mic">Internal Audio + Microphone</string>
+    <string name="audio_mic">Microphone Only</string>
+    <string name="audio_none">No Audio (Mute)</string>
+    <string name="video_quality_section">Video Quality</string>
+    <string name="quality_1080p">1080p Full HD (30 fps)</string>
+    <string name="quality_720p">720p HD (30 fps)</string>
+    <string name="pos_top_left">Top Left</string>
+    <string name="pos_top_right">Top Right</string>
+    <string name="pos_bottom_left">Bottom Left</string>
+    <string name="pos_bottom_right">Bottom Right</string>
+    <string name="pos_center">Center</string>
+    <string name="save_settings">Save Settings</string>
+    <string name="settings_saved">Settings saved</string>
+</resources>
