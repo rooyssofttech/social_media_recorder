@@ -31,11 +31,19 @@ public class AudioCaptureEncoder {
     private static final int BIT_RATE = 128_000;
     private static final int SAMPLES_PER_FRAME = 1024;
     private static final int BYTES_PER_FRAME = SAMPLES_PER_FRAME * CHANNEL_COUNT * 2; // 16-bit PCM stereo
+    private static final int PITCH_WINDOW_FRAMES = 2048;
+    private static final int PITCH_WINDOW_MASK = PITCH_WINDOW_FRAMES - 1;
+    private static final float PITCH_SHIFT_FACTOR = 1.025f; // Subtle +2.5% tune shift
 
     private final int audioMode;
     private final MediaProjection mediaProjection;
     private final MediaMuxerWrapper muxerWrapper;
     private final long startTimeNs;
+
+    private final float[] ringLeft = new float[PITCH_WINDOW_FRAMES];
+    private final float[] ringRight = new float[PITCH_WINDOW_FRAMES];
+    private int ringWritePos = 0;
+    private float pitchPhase = 0.0f;
 
     private AudioRecord playbackRecord;
     private AudioRecord micRecord;
@@ -45,6 +53,9 @@ public class AudioCaptureEncoder {
     private Thread drainThread;
 
     private volatile boolean running = false;
+    private volatile boolean paused = false;
+    private long pauseStartNs = 0L;
+    private long totalPausedNs = 0L;
     private int audioTrackIndex = -1;
 
     public AudioCaptureEncoder(int audioMode, MediaProjection mediaProjection,
@@ -121,6 +132,16 @@ public class AudioCaptureEncoder {
         Log.d(TAG, "AudioCaptureEncoder started with mode=" + audioMode);
     }
 
+    public synchronized void setPaused(boolean pause) {
+        if (pause && !paused) {
+            paused = true;
+            pauseStartNs = System.nanoTime();
+        } else if (!pause && paused) {
+            totalPausedNs += Math.max(0L, System.nanoTime() - pauseStartNs);
+            paused = false;
+        }
+    }
+
     private void captureLoop() {
         byte[] playbackBuf = new byte[BYTES_PER_FRAME];
         byte[] micBuf = new byte[BYTES_PER_FRAME];
@@ -132,18 +153,21 @@ public class AudioCaptureEncoder {
                 int pRead = playbackRecord.read(playbackBuf, 0, BYTES_PER_FRAME);
                 int mRead = micRecord.read(micBuf, 0, BYTES_PER_FRAME);
                 bytesRead = Math.max(0, Math.min(pRead, mRead));
-                if (bytesRead > 0) {
+                if (bytesRead > 0 && !paused) {
                     mixPcm16(playbackBuf, micBuf, mixedBuf, bytesRead);
+                    applySubtlePitchShift(mixedBuf, bytesRead);
                     feedEncoder(mixedBuf, bytesRead, false);
                 }
             } else if (playbackRecord != null) {
                 bytesRead = playbackRecord.read(playbackBuf, 0, BYTES_PER_FRAME);
-                if (bytesRead > 0) {
+                if (bytesRead > 0 && !paused) {
+                    applySubtlePitchShift(playbackBuf, bytesRead);
                     feedEncoder(playbackBuf, bytesRead, false);
                 }
             } else if (micRecord != null) {
                 bytesRead = micRecord.read(micBuf, 0, BYTES_PER_FRAME);
-                if (bytesRead > 0) {
+                if (bytesRead > 0 && !paused) {
+                    applySubtlePitchShift(micBuf, bytesRead);
                     feedEncoder(micBuf, bytesRead, false);
                 }
             } else {
@@ -152,6 +176,67 @@ public class AudioCaptureEncoder {
         }
 
         feedEncoder(new byte[0], 0, true);
+    }
+
+    /**
+     * Applies a subtle (+2.5%) real-time time-domain pitch/tune shift using a
+     * dual-tap crossfaded delay line so the recorded audio tune differs slightly
+     * from the source video while preserving duration and A/V sync.
+     */
+    private void applySubtlePitchShift(byte[] pcm, int byteCount) {
+        int frames = byteCount / 4; // 2 channels * 2 bytes per sample
+        float maxDelay = PITCH_WINDOW_FRAMES - 4.0f;
+        float phaseStep = (1.0f - PITCH_SHIFT_FACTOR) / maxDelay;
+
+        for (int f = 0; f < frames; f++) {
+            int offset = f * 4;
+            short inL = (short) ((pcm[offset] & 0xFF) | (pcm[offset + 1] << 8));
+            short inR = (short) ((pcm[offset + 2] & 0xFF) | (pcm[offset + 3] << 8));
+
+            ringLeft[ringWritePos] = inL;
+            ringRight[ringWritePos] = inR;
+
+            float phase0 = pitchPhase;
+            float phase1 = phase0 + 0.5f;
+            if (phase1 >= 1.0f) {
+                phase1 -= 1.0f;
+            }
+
+            float delay0 = 1.0f + phase0 * maxDelay;
+            float delay1 = 1.0f + phase1 * maxDelay;
+
+            float w0 = 1.0f - Math.abs(2.0f * phase0 - 1.0f);
+            float w1 = 1.0f - w0;
+
+            float outL = readInterpolated(ringLeft, delay0) * w0
+                    + readInterpolated(ringLeft, delay1) * w1;
+            float outR = readInterpolated(ringRight, delay0) * w0
+                    + readInterpolated(ringRight, delay1) * w1;
+
+            short clampedL = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(outL)));
+            short clampedR = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, Math.round(outR)));
+
+            pcm[offset] = (byte) (clampedL & 0xFF);
+            pcm[offset + 1] = (byte) ((clampedL >> 8) & 0xFF);
+            pcm[offset + 2] = (byte) (clampedR & 0xFF);
+            pcm[offset + 3] = (byte) ((clampedR >> 8) & 0xFF);
+
+            ringWritePos = (ringWritePos + 1) & PITCH_WINDOW_MASK;
+            pitchPhase += phaseStep;
+            if (pitchPhase < 0.0f) {
+                pitchPhase += 1.0f;
+            } else if (pitchPhase >= 1.0f) {
+                pitchPhase -= 1.0f;
+            }
+        }
+    }
+
+    private float readInterpolated(float[] ring, float delay) {
+        float readPos = ringWritePos - delay;
+        int idx0 = ((int) Math.floor(readPos)) & PITCH_WINDOW_MASK;
+        int idx1 = (idx0 + 1) & PITCH_WINDOW_MASK;
+        float frac = readPos - (float) Math.floor(readPos);
+        return ring[idx0] + (ring[idx1] - ring[idx0]) * frac;
     }
 
     private static void mixPcm16(byte[] a, byte[] b, byte[] out, int byteCount) {
@@ -180,7 +265,7 @@ public class AudioCaptureEncoder {
                         inputBuf.put(data, 0, length);
                     }
                 }
-                long ptsUs = Math.max(0L, (System.nanoTime() - startTimeNs) / 1000L);
+                long ptsUs = Math.max(0L, (System.nanoTime() - startTimeNs - totalPausedNs) / 1000L);
                 int flags = endOfStream ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0;
                 encoder.queueInputBuffer(inputIndex, 0, length, ptsUs, flags);
             }

@@ -10,4 +10,6 @@
     <color name="accent_blue">#4FC3F7</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
+    <color name="scrollbar_thumb">#803B50DF</color>
+    <color name="scrollbar_track">#15FFFFFF</color>
 </resources>

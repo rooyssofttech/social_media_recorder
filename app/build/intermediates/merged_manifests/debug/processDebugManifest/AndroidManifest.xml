@@ -33,9 +33,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ScreenRecorder" >
         <activity
-            android:name="com.example.screenrecorder.MainActivity"
+            android:name="com.example.screenrecorder.SplashActivity"
             android:exported="true"
-            android:launchMode="singleTop" >
+            android:theme="@style/Theme.ScreenRecorder.Splash" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -43,9 +43,29 @@
             </intent-filter>
         </activity>
         <activity
+            android:name="com.example.screenrecorder.MainActivity"
+            android:configChanges="locale|layoutDirection|orientation|screenSize"
+            android:exported="true"
+            android:launchMode="singleTop" />
+        <activity
             android:name="com.example.screenrecorder.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title"
+            android:parentActivityName="com.example.screenrecorder.MainActivity" />
+        <activity
+            android:name="com.example.screenrecorder.AboutActivity"
+            android:configChanges="locale|layoutDirection|orientation|screenSize"
+            android:exported="false"
+            android:parentActivityName="com.example.screenrecorder.MainActivity" />
+        <activity
+            android:name="com.example.screenrecorder.VideoPlayerActivity"
+            android:configChanges="orientation|screenSize|screenLayout"
+            android:exported="false"
+            android:parentActivityName="com.example.screenrecorder.MainActivity" />
+        <activity
+            android:name="com.example.screenrecorder.ImageViewerActivity"
+            android:configChanges="orientation|screenSize|screenLayout"
+            android:exported="false"
             android:parentActivityName="com.example.screenrecorder.MainActivity" />
 
         <service

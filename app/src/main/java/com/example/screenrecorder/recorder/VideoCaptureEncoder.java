@@ -1,5 +1,6 @@
 package com.example.screenrecorder.recorder;
 
+import android.graphics.Bitmap;
 import android.graphics.SurfaceTexture;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -13,6 +14,7 @@ import android.opengl.EGLContext;
 import android.opengl.EGLDisplay;
 import android.opengl.EGLExt;
 import android.opengl.EGLSurface;
+import android.opengl.GLES20;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Log;
@@ -22,6 +24,8 @@ import com.example.screenrecorder.settings.WatermarkSettings;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.IntBuffer;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -61,8 +65,16 @@ public class VideoCaptureEncoder {
     private Surface virtualDisplaySurface;
     private final float[] texMatrix = new float[16];
 
+    public interface ScreenshotCallback {
+        void onScreenshotCaptured(Bitmap bitmap);
+    }
+
     private volatile boolean running = false;
+    private volatile boolean paused = false;
     private volatile boolean frameAvailable = false;
+    private volatile ScreenshotCallback pendingScreenshotCallback;
+    private long pauseStartNs = 0L;
+    private long totalPausedNs = 0L;
     private int videoTrackIndex = -1;
 
     public VideoCaptureEncoder(int width, int height, int densityDpi, int fps, int bitrate,
@@ -172,6 +184,20 @@ public class VideoCaptureEncoder {
         glHandler.postDelayed(this::scheduleNextRenderTick, delayMs);
     }
 
+    public synchronized void setPaused(boolean pause) {
+        if (pause && !paused) {
+            paused = true;
+            pauseStartNs = System.nanoTime();
+        } else if (!pause && paused) {
+            totalPausedNs += Math.max(0L, System.nanoTime() - pauseStartNs);
+            paused = false;
+        }
+    }
+
+    public void captureScreenshot(ScreenshotCallback callback) {
+        pendingScreenshotCallback = callback;
+    }
+
     private void renderFrame() {
         if (!running || eglDisplay == EGL14.EGL_NO_DISPLAY) {
             return;
@@ -182,13 +208,51 @@ public class VideoCaptureEncoder {
                 surfaceTexture.getTransformMatrix(texMatrix);
                 frameAvailable = false;
             }
+            ScreenshotCallback screenshotCb = pendingScreenshotCallback;
+            if (paused && screenshotCb == null) {
+                return;
+            }
             renderer.drawFrame(texMatrix, width, height);
-            long ptsNs = Math.max(0L, System.nanoTime() - startTimeNs);
+            if (screenshotCb != null) {
+                pendingScreenshotCallback = null;
+                Bitmap bmp = readGlFrameBitmap();
+                screenshotCb.onScreenshotCaptured(bmp);
+            }
+            if (paused) {
+                return;
+            }
+            long ptsNs = Math.max(0L, System.nanoTime() - startTimeNs - totalPausedNs);
             EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, ptsNs);
             EGL14.eglSwapBuffers(eglDisplay, eglSurface);
         } catch (Exception e) {
             Log.e(TAG, "Error rendering frame", e);
         }
+    }
+
+    private Bitmap readGlFrameBitmap() {
+        ByteBuffer buf = ByteBuffer.allocateDirect(width * height * 4);
+        buf.order(ByteOrder.LITTLE_ENDIAN);
+        GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf);
+        buf.rewind();
+
+        IntBuffer intBuf = buf.asIntBuffer();
+        int[] raw = new int[width * height];
+        intBuf.get(raw);
+
+        int[] flipped = new int[width * height];
+        for (int y = 0; y < height; y++) {
+            int srcRow = y * width;
+            int dstRow = (height - 1 - y) * width;
+            for (int x = 0; x < width; x++) {
+                int pixel = raw[srcRow + x];
+                int r = pixel & 0xFF;
+                int g = (pixel >> 8) & 0xFF;
+                int b = (pixel >> 16) & 0xFF;
+                int a = (pixel >> 24) & 0xFF;
+                flipped[dstRow + x] = (a << 24) | (r << 16) | (g << 8) | b;
+            }
+        }
+        return Bitmap.createBitmap(flipped, width, height, Bitmap.Config.ARGB_8888);
     }
 
     private void drainEncoderLoop() {

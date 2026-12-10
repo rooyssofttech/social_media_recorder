@@ -23,19 +23,25 @@ import java.util.Locale;
  */
 public class FloatingOverlayManager {
 
-    public interface OnStopClickListener {
+    public interface OverlayActionListener {
+        void onScreenshotClicked();
+        void onPauseResumeClicked();
         void onStopClicked();
     }
 
     private final Context context;
     private final WindowManager windowManager;
-    private final OnStopClickListener stopListener;
+    private final OverlayActionListener actionListener;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private View overlayView;
     private TextView timerText;
+    private ImageButton btnPause;
     private WindowManager.LayoutParams layoutParams;
     private long startTimeMs;
+    private long pauseStartMs;
+    private long totalPausedMs;
+    private boolean paused = false;
     private boolean showing = false;
 
     private final Runnable timerRunnable = new Runnable() {
@@ -44,18 +50,20 @@ public class FloatingOverlayManager {
             if (!showing || timerText == null) {
                 return;
             }
-            long elapsedSec = (System.currentTimeMillis() - startTimeMs) / 1000L;
-            long mins = elapsedSec / 60L;
-            long secs = elapsedSec % 60L;
-            timerText.setText(String.format(Locale.US, "%02d:%02d", mins, secs));
+            if (!paused) {
+                long elapsedSec = Math.max(0L, (System.currentTimeMillis() - startTimeMs - totalPausedMs) / 1000L);
+                long mins = elapsedSec / 60L;
+                long secs = elapsedSec % 60L;
+                timerText.setText(String.format(Locale.US, "%02d:%02d", mins, secs));
+            }
             handler.postDelayed(this, 500L);
         }
     };
 
-    public FloatingOverlayManager(Context context, OnStopClickListener stopListener) {
+    public FloatingOverlayManager(Context context, OverlayActionListener actionListener) {
         this.context = context.getApplicationContext();
         this.windowManager = (WindowManager) this.context.getSystemService(Context.WINDOW_SERVICE);
-        this.stopListener = stopListener;
+        this.actionListener = actionListener;
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -65,6 +73,8 @@ public class FloatingOverlayManager {
         }
         overlayView = LayoutInflater.from(context).inflate(R.layout.overlay_recording, null);
         timerText = overlayView.findViewById(R.id.tvOverlayTimer);
+        ImageButton btnScreenshot = overlayView.findViewById(R.id.btnOverlayScreenshot);
+        btnPause = overlayView.findViewById(R.id.btnOverlayPause);
         ImageButton btnStop = overlayView.findViewById(R.id.btnOverlayStop);
 
         layoutParams = new WindowManager.LayoutParams(
@@ -76,12 +86,24 @@ public class FloatingOverlayManager {
                 PixelFormat.TRANSLUCENT
         );
         layoutParams.gravity = Gravity.TOP | Gravity.START;
-        layoutParams.x = 32;
-        layoutParams.y = 180;
+        layoutParams.x = 12;
+        layoutParams.y = 24;
+
+        btnScreenshot.setOnClickListener(v -> {
+            if (actionListener != null) {
+                actionListener.onScreenshotClicked();
+            }
+        });
+
+        btnPause.setOnClickListener(v -> {
+            if (actionListener != null) {
+                actionListener.onPauseResumeClicked();
+            }
+        });
 
         btnStop.setOnClickListener(v -> {
-            if (stopListener != null) {
-                stopListener.onStopClicked();
+            if (actionListener != null) {
+                actionListener.onStopClicked();
             }
         });
 
@@ -115,8 +137,26 @@ public class FloatingOverlayManager {
 
         windowManager.addView(overlayView, layoutParams);
         showing = true;
+        paused = false;
+        totalPausedMs = 0L;
+        pauseStartMs = 0L;
         startTimeMs = System.currentTimeMillis();
         handler.post(timerRunnable);
+    }
+
+    public void setPaused(boolean isPaused) {
+        if (isPaused && !paused) {
+            paused = true;
+            pauseStartMs = System.currentTimeMillis();
+        } else if (!isPaused && paused) {
+            totalPausedMs += Math.max(0L, System.currentTimeMillis() - pauseStartMs);
+            paused = false;
+        }
+        if (btnPause != null) {
+            btnPause.setImageResource(paused ? R.drawable.ic_play : R.drawable.ic_pause);
+            btnPause.setContentDescription(context.getString(
+                    paused ? R.string.resume_recording : R.string.pause_recording));
+        }
     }
 
     public void hide() {
@@ -128,7 +168,9 @@ public class FloatingOverlayManager {
             }
             overlayView = null;
             timerText = null;
+            btnPause = null;
         }
+        paused = false;
         showing = false;
     }
 }

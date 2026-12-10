@@ -42,10 +42,9 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onReceive(Context context, Intent intent) {
             boolean recording = intent.getBooleanExtra(ScreenRecordService.EXTRA_IS_RECORDING, false);
-            updateRecordingUi(recording);
-            if (!recording) {
-                loadRecordings();
-            }
+            boolean paused = intent.getBooleanExtra(ScreenRecordService.EXTRA_IS_PAUSED, false);
+            updateRecordingUi(recording, paused);
+            loadRecordings();
         }
     };
 
@@ -85,6 +84,11 @@ public class MainActivity extends AppCompatActivity {
             });
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleHelper.wrapContext(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -93,12 +97,21 @@ public class MainActivity extends AppCompatActivity {
         settings = new WatermarkSettings(this);
         projectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
 
-        adapter = new RecordingsAdapter(this::openVideo);
+        adapter = new RecordingsAdapter(this::openMediaItem);
         binding.rvRecordings.setLayoutManager(new LinearLayoutManager(this));
         binding.rvRecordings.setAdapter(adapter);
 
-        binding.btnSettings.setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_settings) {
+                startActivity(new Intent(this, SettingsActivity.class));
+                return true;
+            } else if (id == R.id.action_about) {
+                startActivity(new Intent(this, AboutActivity.class));
+                return true;
+            }
+            return false;
+        });
 
         binding.btnRecordToggle.setOnClickListener(v -> {
             if (ScreenRecordService.isRecording()) {
@@ -109,13 +122,29 @@ public class MainActivity extends AppCompatActivity {
                 startRecordingFlow();
             }
         });
+
+        binding.btnPauseResume.setOnClickListener(v -> {
+            if (ScreenRecordService.isRecording()) {
+                Intent pauseIntent = new Intent(this, ScreenRecordService.class);
+                pauseIntent.setAction(ScreenRecordService.ACTION_PAUSE_RESUME);
+                startService(pauseIntent);
+            }
+        });
+
+        binding.btnTakeScreenshot.setOnClickListener(v -> {
+            if (ScreenRecordService.isRecording()) {
+                Intent screenshotIntent = new Intent(this, ScreenRecordService.class);
+                screenshotIntent.setAction(ScreenRecordService.ACTION_SCREENSHOT);
+                startService(screenshotIntent);
+            }
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         refreshSettingsSummary();
-        updateRecordingUi(ScreenRecordService.isRecording());
+        updateRecordingUi(ScreenRecordService.isRecording(), ScreenRecordService.isPaused());
         loadRecordings();
 
         IntentFilter filter = new IntentFilter(ScreenRecordService.ACTION_STATE_CHANGED);
@@ -217,62 +246,87 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void updateRecordingUi(boolean recording) {
+    private void updateRecordingUi(boolean recording, boolean paused) {
         if (recording) {
-            binding.tvStatus.setText(R.string.recording_in_progress);
+            binding.tvStatus.setText(paused ? R.string.recording_paused : R.string.recording_in_progress);
             binding.btnRecordToggle.setText(R.string.stop_recording);
             binding.btnRecordToggle.setBackgroundColor(ContextCompat.getColor(this, R.color.primary_dark));
+            binding.btnPauseResume.setVisibility(View.VISIBLE);
+            binding.btnPauseResume.setText(paused ? R.string.resume_recording : R.string.pause_recording);
+            binding.btnTakeScreenshot.setVisibility(View.VISIBLE);
         } else {
             binding.tvStatus.setText(R.string.ready_to_record);
             binding.btnRecordToggle.setText(R.string.start_recording);
             binding.btnRecordToggle.setBackgroundColor(ContextCompat.getColor(this, R.color.primary));
+            binding.btnPauseResume.setVisibility(View.GONE);
+            binding.btnTakeScreenshot.setVisibility(View.GONE);
         }
     }
 
     private void loadRecordings() {
         List<RecordingsAdapter.RecordingItem> list = new ArrayList<>();
-        String[] projection = {
+        queryMediaItems(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                 MediaStore.Video.Media._ID,
                 MediaStore.Video.Media.DISPLAY_NAME,
                 MediaStore.Video.Media.SIZE,
-                MediaStore.Video.Media.DATE_ADDED
-        };
-        String selection = MediaStore.Video.Media.DISPLAY_NAME + " LIKE ?";
-        String[] selectionArgs = {"ScreenRec_%"};
-        String sortOrder = MediaStore.Video.Media.DATE_ADDED + " DESC";
-
-        try (Cursor cursor = getContentResolver().query(
-                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                projection, selection, selectionArgs, sortOrder)) {
-            if (cursor != null) {
-                int idCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID);
-                int nameCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME);
-                int sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE);
-                int dateCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DATE_ADDED);
-                while (cursor.moveToNext()) {
-                    long id = cursor.getLong(idCol);
-                    String name = cursor.getString(nameCol);
-                    long size = cursor.getLong(sizeCol);
-                    long date = cursor.getLong(dateCol);
-                    Uri uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id);
-                    list.add(new RecordingsAdapter.RecordingItem(uri, name, size, date));
-                }
-            }
-        } catch (Exception ignored) {
-        }
+                MediaStore.Video.Media.DATE_ADDED,
+                "ScreenRec_%",
+                true,
+                list
+        );
+        queryMediaItems(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                MediaStore.Images.Media._ID,
+                MediaStore.Images.Media.DISPLAY_NAME,
+                MediaStore.Images.Media.SIZE,
+                MediaStore.Images.Media.DATE_ADDED,
+                "ScreenShot_%",
+                false,
+                list
+        );
+        list.sort((a, b) -> Long.compare(b.dateAddedSec, a.dateAddedSec));
 
         adapter.submitList(list);
         binding.tvEmptyRecordings.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    private void openVideo(RecordingsAdapter.RecordingItem item) {
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(item.uri, "video/mp4");
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivity(intent);
-        } catch (Exception e) {
-            Toast.makeText(this, "No video player found", Toast.LENGTH_SHORT).show();
+    private void queryMediaItems(Uri contentUri, String idColName, String nameColName,
+                                 String sizeColName, String dateColName,
+                                 String prefixPattern, boolean isVideo,
+                                 List<RecordingsAdapter.RecordingItem> out) {
+        String[] projection = {idColName, nameColName, sizeColName, dateColName};
+        String selection = nameColName + " LIKE ?";
+        String[] selectionArgs = {prefixPattern};
+        String sortOrder = dateColName + " DESC";
+
+        try (Cursor cursor = getContentResolver().query(
+                contentUri, projection, selection, selectionArgs, sortOrder)) {
+            if (cursor != null) {
+                int idCol = cursor.getColumnIndexOrThrow(idColName);
+                int nameCol = cursor.getColumnIndexOrThrow(nameColName);
+                int sizeCol = cursor.getColumnIndexOrThrow(sizeColName);
+                int dateCol = cursor.getColumnIndexOrThrow(dateColName);
+                while (cursor.moveToNext()) {
+                    long id = cursor.getLong(idCol);
+                    String name = cursor.getString(nameCol);
+                    long size = cursor.getLong(sizeCol);
+                    long date = cursor.getLong(dateCol);
+                    Uri uri = ContentUris.withAppendedId(contentUri, id);
+                    out.add(new RecordingsAdapter.RecordingItem(uri, name, size, date, isVideo));
+                }
+            }
+        } catch (Exception ignored) {
         }
+    }
+
+    private void openMediaItem(RecordingsAdapter.RecordingItem item) {
+        Intent intent = new Intent(
+                this,
+                item.isVideo ? VideoPlayerActivity.class : ImageViewerActivity.class
+        );
+        intent.putExtra(item.isVideo ? VideoPlayerActivity.EXTRA_URI : ImageViewerActivity.EXTRA_URI, item.uri);
+        intent.putExtra(item.isVideo ? VideoPlayerActivity.EXTRA_TITLE : ImageViewerActivity.EXTRA_TITLE, item.displayName);
+        startActivity(intent);
     }
 }

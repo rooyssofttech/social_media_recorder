@@ -11,6 +11,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
@@ -56,12 +57,16 @@ public class ScreenRecordService extends Service {
 
     public static final String ACTION_START = "com.example.screenrecorder.ACTION_START";
     public static final String ACTION_STOP = "com.example.screenrecorder.ACTION_STOP";
+    public static final String ACTION_PAUSE_RESUME = "com.example.screenrecorder.ACTION_PAUSE_RESUME";
+    public static final String ACTION_SCREENSHOT = "com.example.screenrecorder.ACTION_SCREENSHOT";
     public static final String ACTION_STATE_CHANGED = "com.example.screenrecorder.ACTION_STATE_CHANGED";
     public static final String EXTRA_RESULT_CODE = "extra_result_code";
     public static final String EXTRA_RESULT_DATA = "extra_result_data";
     public static final String EXTRA_IS_RECORDING = "extra_is_recording";
+    public static final String EXTRA_IS_PAUSED = "extra_is_paused";
 
     private static volatile boolean isRecording = false;
+    private static volatile boolean isPaused = false;
 
     private MediaProjection mediaProjection;
     private MediaMuxerWrapper muxerWrapper;
@@ -76,11 +81,30 @@ public class ScreenRecordService extends Service {
         return isRecording;
     }
 
+    public static boolean isPaused() {
+        return isPaused;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
         createNotificationChannel();
-        overlayManager = new FloatingOverlayManager(this, this::stopRecordingAndService);
+        overlayManager = new FloatingOverlayManager(this, new FloatingOverlayManager.OverlayActionListener() {
+            @Override
+            public void onScreenshotClicked() {
+                takeScreenshotDuringRecording();
+            }
+
+            @Override
+            public void onPauseResumeClicked() {
+                togglePauseResume();
+            }
+
+            @Override
+            public void onStopClicked() {
+                stopRecordingAndService();
+            }
+        });
     }
 
     @Override
@@ -91,6 +115,14 @@ public class ScreenRecordService extends Service {
         String action = intent.getAction();
         if (ACTION_STOP.equals(action)) {
             stopRecordingAndService();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_PAUSE_RESUME.equals(action) && isRecording) {
+            togglePauseResume();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_SCREENSHOT.equals(action) && isRecording) {
+            takeScreenshotDuringRecording();
             return START_NOT_STICKY;
         }
         if (ACTION_START.equals(action) && !isRecording) {
@@ -172,6 +204,7 @@ public class ScreenRecordService extends Service {
             }
 
             isRecording = true;
+            isPaused = false;
             broadcastState(true);
 
             if (Settings.canDrawOverlays(this)) {
@@ -204,12 +237,94 @@ public class ScreenRecordService extends Service {
         return new int[]{targetW, targetH, metrics.densityDpi};
     }
 
+    private void takeScreenshotDuringRecording() {
+        if (!isRecording || videoEncoder == null) {
+            return;
+        }
+        videoEncoder.captureScreenshot(bitmap -> {
+            if (bitmap == null) {
+                mainHandler.post(() -> Toast.makeText(
+                        getApplicationContext(),
+                        R.string.error_save_screenshot,
+                        Toast.LENGTH_SHORT
+                ).show());
+                return;
+            }
+            new Thread(() -> {
+                boolean saved = saveScreenshotToMediaStore(bitmap);
+                bitmap.recycle();
+                mainHandler.post(() -> {
+                    Toast.makeText(
+                            getApplicationContext(),
+                            saved ? R.string.screenshot_saved : R.string.error_save_screenshot,
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    if (saved) {
+                        broadcastState(isRecording);
+                    }
+                });
+            }, "SaveScreenshotThread").start();
+        });
+    }
+
+    private boolean saveScreenshotToMediaStore(Bitmap bitmap) {
+        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+        ContentResolver resolver = getContentResolver();
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Images.Media.DISPLAY_NAME, "ScreenShot_" + timestamp + ".png");
+        values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+        values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/ScreenRecorder");
+        values.put(MediaStore.Images.Media.IS_PENDING, 1);
+
+        Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) {
+            return false;
+        }
+        try (OutputStream out = resolver.openOutputStream(uri)) {
+            if (out == null) {
+                return false;
+            }
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+            values.clear();
+            values.put(MediaStore.Images.Media.IS_PENDING, 0);
+            resolver.update(uri, values, null, null);
+            return true;
+        } catch (IOException e) {
+            Log.e(TAG, "Failed saving screenshot", e);
+            return false;
+        }
+    }
+
+    private void togglePauseResume() {
+        if (!isRecording) {
+            return;
+        }
+        isPaused = !isPaused;
+        if (videoEncoder != null) {
+            videoEncoder.setPaused(isPaused);
+        }
+        if (audioEncoder != null) {
+            audioEncoder.setPaused(isPaused);
+        }
+        mainHandler.post(() -> {
+            if (overlayManager != null) {
+                overlayManager.setPaused(isPaused);
+            }
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) {
+                nm.notify(NOTIFICATION_ID, buildNotification());
+            }
+            broadcastState(isRecording);
+        });
+    }
+
     public void stopRecordingAndService() {
         if (!isRecording && mediaProjection == null) {
             stopSelf();
             return;
         }
         isRecording = false;
+        isPaused = false;
         mainHandler.post(() -> {
             if (overlayManager != null) {
                 overlayManager.hide();
@@ -296,6 +411,7 @@ public class ScreenRecordService extends Service {
         Intent intent = new Intent(ACTION_STATE_CHANGED);
         intent.setPackage(getPackageName());
         intent.putExtra(EXTRA_IS_RECORDING, recording);
+        intent.putExtra(EXTRA_IS_PAUSED, isPaused);
         sendBroadcast(intent);
     }
 
@@ -303,6 +419,20 @@ public class ScreenRecordService extends Service {
         Intent openIntent = new Intent(this, MainActivity.class);
         PendingIntent openPending = PendingIntent.getActivity(
                 this, 0, openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        Intent pauseIntent = new Intent(this, ScreenRecordService.class);
+        pauseIntent.setAction(ACTION_PAUSE_RESUME);
+        PendingIntent pausePending = PendingIntent.getService(
+                this, 2, pauseIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        Intent screenshotIntent = new Intent(this, ScreenRecordService.class);
+        screenshotIntent.setAction(ACTION_SCREENSHOT);
+        PendingIntent screenshotPending = PendingIntent.getService(
+                this, 3, screenshotIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
@@ -315,10 +445,18 @@ public class ScreenRecordService extends Service {
 
         return new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(R.string.notification_recording_text))
+                .setContentText(getString(isPaused
+                        ? R.string.notification_paused_text
+                        : R.string.notification_recording_text))
                 .setSmallIcon(R.drawable.ic_record_dot)
                 .setOngoing(true)
                 .setContentIntent(openPending)
+                .addAction(R.drawable.ic_screenshot, getString(R.string.screenshot), screenshotPending)
+                .addAction(
+                        isPaused ? R.drawable.ic_play : R.drawable.ic_pause,
+                        getString(isPaused ? R.string.resume_recording : R.string.pause_recording),
+                        pausePending
+                )
                 .addAction(R.drawable.ic_stop, getString(R.string.stop_recording), stopPending)
                 .build();
     }

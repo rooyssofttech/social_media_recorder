@@ -21,14 +21,23 @@ public final class OverlayRecordingBinding implements ViewBinding {
   private final LinearLayout rootView;
 
   @NonNull
+  public final ImageButton btnOverlayPause;
+
+  @NonNull
+  public final ImageButton btnOverlayScreenshot;
+
+  @NonNull
   public final ImageButton btnOverlayStop;
 
   @NonNull
   public final TextView tvOverlayTimer;
 
   private OverlayRecordingBinding(@NonNull LinearLayout rootView,
+      @NonNull ImageButton btnOverlayPause, @NonNull ImageButton btnOverlayScreenshot,
       @NonNull ImageButton btnOverlayStop, @NonNull TextView tvOverlayTimer) {
     this.rootView = rootView;
+    this.btnOverlayPause = btnOverlayPause;
+    this.btnOverlayScreenshot = btnOverlayScreenshot;
     this.btnOverlayStop = btnOverlayStop;
     this.tvOverlayTimer = tvOverlayTimer;
   }
@@ -60,6 +69,18 @@ public final class OverlayRecordingBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnOverlayPause;
+      ImageButton btnOverlayPause = ViewBindings.findChildViewById(rootView, id);
+      if (btnOverlayPause == null) {
+        break missingId;
+      }
+
+      id = R.id.btnOverlayScreenshot;
+      ImageButton btnOverlayScreenshot = ViewBindings.findChildViewById(rootView, id);
+      if (btnOverlayScreenshot == null) {
+        break missingId;
+      }
+
       id = R.id.btnOverlayStop;
       ImageButton btnOverlayStop = ViewBindings.findChildViewById(rootView, id);
       if (btnOverlayStop == null) {
@@ -72,7 +93,8 @@ public final class OverlayRecordingBinding implements ViewBinding {
         break missingId;
       }
 
-      return new OverlayRecordingBinding((LinearLayout) rootView, btnOverlayStop, tvOverlayTimer);
+      return new OverlayRecordingBinding((LinearLayout) rootView, btnOverlayPause,
+          btnOverlayScreenshot, btnOverlayStop, tvOverlayTimer);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

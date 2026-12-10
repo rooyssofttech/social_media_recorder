@@ -6,6 +6,7 @@ import android.text.format.Formatter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -22,12 +23,14 @@ public class RecordingsAdapter extends RecyclerView.Adapter<RecordingsAdapter.Vi
         public final String displayName;
         public final long sizeBytes;
         public final long dateAddedSec;
+        public final boolean isVideo;
 
-        public RecordingItem(Uri uri, String displayName, long sizeBytes, long dateAddedSec) {
+        public RecordingItem(Uri uri, String displayName, long sizeBytes, long dateAddedSec, boolean isVideo) {
             this.uri = uri;
             this.displayName = displayName;
             this.sizeBytes = sizeBytes;
             this.dateAddedSec = dateAddedSec;
+            this.isVideo = isVideo;
         }
     }
 
@@ -63,6 +66,8 @@ public class RecordingsAdapter extends RecyclerView.Adapter<RecordingsAdapter.Vi
         String sizeStr = Formatter.formatShortFileSize(holder.itemView.getContext(), item.sizeBytes);
         String dateStr = DateFormat.format("MMM dd, HH:mm", new Date(item.dateAddedSec * 1000L)).toString();
         holder.tvMeta.setText(dateStr + " • " + sizeStr);
+        holder.ivTypeIcon.setImageResource(item.isVideo ? R.drawable.ic_video : R.drawable.ic_image);
+        holder.ivActionIcon.setVisibility(item.isVideo ? View.VISIBLE : View.GONE);
         holder.itemView.setOnClickListener(v -> listener.onRecordingClick(item));
     }
 
@@ -72,11 +77,15 @@ public class RecordingsAdapter extends RecyclerView.Adapter<RecordingsAdapter.Vi
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
+        final ImageView ivTypeIcon;
+        final ImageView ivActionIcon;
         final TextView tvTitle;
         final TextView tvMeta;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivTypeIcon = itemView.findViewById(R.id.ivTypeIcon);
+            ivActionIcon = itemView.findViewById(R.id.ivActionIcon);
             tvTitle = itemView.findViewById(R.id.tvVideoTitle);
             tvMeta = itemView.findViewById(R.id.tvVideoMeta);
         }

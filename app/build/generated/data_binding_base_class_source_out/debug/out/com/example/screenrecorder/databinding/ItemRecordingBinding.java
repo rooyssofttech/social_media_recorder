@@ -4,6 +4,7 @@ package com.example.screenrecorder.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,14 +21,23 @@ public final class ItemRecordingBinding implements ViewBinding {
   private final MaterialCardView rootView;
 
   @NonNull
+  public final ImageView ivActionIcon;
+
+  @NonNull
+  public final ImageView ivTypeIcon;
+
+  @NonNull
   public final TextView tvVideoMeta;
 
   @NonNull
   public final TextView tvVideoTitle;
 
-  private ItemRecordingBinding(@NonNull MaterialCardView rootView, @NonNull TextView tvVideoMeta,
+  private ItemRecordingBinding(@NonNull MaterialCardView rootView, @NonNull ImageView ivActionIcon,
+      @NonNull ImageView ivTypeIcon, @NonNull TextView tvVideoMeta,
       @NonNull TextView tvVideoTitle) {
     this.rootView = rootView;
+    this.ivActionIcon = ivActionIcon;
+    this.ivTypeIcon = ivTypeIcon;
     this.tvVideoMeta = tvVideoMeta;
     this.tvVideoTitle = tvVideoTitle;
   }
@@ -59,6 +69,18 @@ public final class ItemRecordingBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.ivActionIcon;
+      ImageView ivActionIcon = ViewBindings.findChildViewById(rootView, id);
+      if (ivActionIcon == null) {
+        break missingId;
+      }
+
+      id = R.id.ivTypeIcon;
+      ImageView ivTypeIcon = ViewBindings.findChildViewById(rootView, id);
+      if (ivTypeIcon == null) {
+        break missingId;
+      }
+
       id = R.id.tvVideoMeta;
       TextView tvVideoMeta = ViewBindings.findChildViewById(rootView, id);
       if (tvVideoMeta == null) {
@@ -71,7 +93,8 @@ public final class ItemRecordingBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ItemRecordingBinding((MaterialCardView) rootView, tvVideoMeta, tvVideoTitle);
+      return new ItemRecordingBinding((MaterialCardView) rootView, ivActionIcon, ivTypeIcon,
+          tvVideoMeta, tvVideoTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

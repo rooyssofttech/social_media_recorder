@@ -4,7 +4,6 @@ package com.example.screenrecorder.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,10 +24,13 @@ public final class ActivityMainBinding implements ViewBinding {
   private final ConstraintLayout rootView;
 
   @NonNull
+  public final MaterialButton btnPauseResume;
+
+  @NonNull
   public final MaterialButton btnRecordToggle;
 
   @NonNull
-  public final ImageButton btnSettings;
+  public final MaterialButton btnTakeScreenshot;
 
   @NonNull
   public final MaterialCardView cardControl;
@@ -55,14 +57,16 @@ public final class ActivityMainBinding implements ViewBinding {
   public final TextView tvWatermarkSummary;
 
   private ActivityMainBinding(@NonNull ConstraintLayout rootView,
-      @NonNull MaterialButton btnRecordToggle, @NonNull ImageButton btnSettings,
-      @NonNull MaterialCardView cardControl, @NonNull RecyclerView rvRecordings,
-      @NonNull MaterialToolbar toolbar, @NonNull TextView tvAudioSummary,
-      @NonNull TextView tvEmptyRecordings, @NonNull TextView tvRecordingsHeader,
-      @NonNull TextView tvStatus, @NonNull TextView tvWatermarkSummary) {
+      @NonNull MaterialButton btnPauseResume, @NonNull MaterialButton btnRecordToggle,
+      @NonNull MaterialButton btnTakeScreenshot, @NonNull MaterialCardView cardControl,
+      @NonNull RecyclerView rvRecordings, @NonNull MaterialToolbar toolbar,
+      @NonNull TextView tvAudioSummary, @NonNull TextView tvEmptyRecordings,
+      @NonNull TextView tvRecordingsHeader, @NonNull TextView tvStatus,
+      @NonNull TextView tvWatermarkSummary) {
     this.rootView = rootView;
+    this.btnPauseResume = btnPauseResume;
     this.btnRecordToggle = btnRecordToggle;
-    this.btnSettings = btnSettings;
+    this.btnTakeScreenshot = btnTakeScreenshot;
     this.cardControl = cardControl;
     this.rvRecordings = rvRecordings;
     this.toolbar = toolbar;
@@ -100,15 +104,21 @@ public final class ActivityMainBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnPauseResume;
+      MaterialButton btnPauseResume = ViewBindings.findChildViewById(rootView, id);
+      if (btnPauseResume == null) {
+        break missingId;
+      }
+
       id = R.id.btnRecordToggle;
       MaterialButton btnRecordToggle = ViewBindings.findChildViewById(rootView, id);
       if (btnRecordToggle == null) {
         break missingId;
       }
 
-      id = R.id.btnSettings;
-      ImageButton btnSettings = ViewBindings.findChildViewById(rootView, id);
-      if (btnSettings == null) {
+      id = R.id.btnTakeScreenshot;
+      MaterialButton btnTakeScreenshot = ViewBindings.findChildViewById(rootView, id);
+      if (btnTakeScreenshot == null) {
         break missingId;
       }
 
@@ -160,9 +170,9 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityMainBinding((ConstraintLayout) rootView, btnRecordToggle, btnSettings,
-          cardControl, rvRecordings, toolbar, tvAudioSummary, tvEmptyRecordings, tvRecordingsHeader,
-          tvStatus, tvWatermarkSummary);
+      return new ActivityMainBinding((ConstraintLayout) rootView, btnPauseResume, btnRecordToggle,
+          btnTakeScreenshot, cardControl, rvRecordings, toolbar, tvAudioSummary, tvEmptyRecordings,
+          tvRecordingsHeader, tvStatus, tvWatermarkSummary);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -5,15 +5,15 @@
     android:background="@drawable/bg_overlay_pill"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingTop="6dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="6dp"
-    android:elevation="8dp">
+    android:paddingStart="6dp"
+    android:paddingTop="3dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="3dp"
+    android:elevation="4dp">
 
     <ImageView
-        android:layout_width="12dp"
-        android:layout_height="12dp"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
         android:contentDescription="@string/recording_in_progress"
         android:src="@drawable/ic_record_dot" />
 
@@ -21,21 +21,43 @@
         android:id="@+id/tvOverlayTimer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="12dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="6dp"
         android:fontFamily="monospace"
         android:text="00:00"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="10sp"
         android:textStyle="bold" />
 
     <ImageButton
+        android:id="@+id/btnOverlayScreenshot"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/bg_stop_circle"
+        android:contentDescription="@string/take_screenshot"
+        android:padding="4dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_screenshot" />
+
+    <ImageButton
+        android:id="@+id/btnOverlayPause"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/bg_stop_circle"
+        android:contentDescription="@string/pause_recording"
+        android:padding="4dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_pause" />
+
+    <ImageButton
         android:id="@+id/btnOverlayStop"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
         android:background="@drawable/bg_stop_circle"
         android:contentDescription="@string/stop_recording"
-        android:padding="8dp"
+        android:padding="4dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_stop" />
 
