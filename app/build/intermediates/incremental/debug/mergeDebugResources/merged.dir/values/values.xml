@@ -1992,13 +1992,20 @@
     <string name="abc_toolbar_collapse_description">Collapse</string>
     <string name="about_description">Screen Recorder is a free, ad-free screen and audio recorder designed for a fast, simple, and seamless experience. Easily capture your screen, internal audio, and custom watermarks with a clean interface, smooth performance, and privacy at its core.</string>
     <string name="about_footer">100% Offline • No Ads • Zero Tracking</string>
+    <string name="account_connected_toast">%1$s account "%2$s" connected</string>
+    <string name="account_name_hint">Account / Channel / Page Name</string>
     <string name="action_about">About</string>
     <string name="action_settings">Settings</string>
+    <string name="add_stream_key_for_live">Please enter your RTMP Stream Key for Facebook / YouTube in Social Accounts to go Live.</string>
     <string name="androidx_startup" translatable="false">androidx.startup</string>
+    <string name="anim_bounce">Bounce</string>
+    <string name="anim_pulse">Pulse</string>
+    <string name="anim_zoom_pan">Zoom &amp; Pan</string>
     <string name="app_name">Screen Recorder</string>
     <string name="app_tagline">Screen &amp; Audio Recorder</string>
-    <string name="app_version_name">v1.0 (Production Build)</string>
+    <string name="app_version_name">v1.0.1 (Production Build)</string>
     <string name="appbar_scrolling_view_behavior" translatable="false">com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior</string>
+    <string name="apply_crop">Apply Crop</string>
     <string name="audio_internal">Internal Audio (Movies &amp; Media)</string>
     <string name="audio_internal_mic">Internal Audio + Microphone</string>
     <string name="audio_mic">Microphone Only</string>
@@ -2011,6 +2018,7 @@
     <string description="A description of an action that a user of an accessibility service can perform to expand a bottomsheet halfway to its full height. [CHAR LIMIT=25]" name="bottomsheet_action_expand_halfway">Expand halfway</string>
     <string description="An accessibility feedback when the bottom sheet drag handle is clicked [CHAR LIMIT=NONE]" name="bottomsheet_drag_handle_clicked">Drag handle double-tapped</string>
     <string description="The content description of bottom sheet drag handles [CHAR LIMIT=NONE]" name="bottomsheet_drag_handle_content_description">Drag handle</string>
+    <string name="burn_captions_label">Show Spoken Text Captions on Video</string>
     <string name="call_notification_answer_action">Answer</string>
     <string name="call_notification_answer_video_action">Video</string>
     <string name="call_notification_decline_action">Decline</string>
@@ -2018,23 +2026,51 @@
     <string name="call_notification_incoming_text">Incoming call</string>
     <string name="call_notification_ongoing_text">Ongoing call</string>
     <string name="call_notification_screening_text">Screening an incoming call</string>
+    <string name="cancel">Cancel</string>
     <string name="character_counter_content_description">Characters entered %1$d of %2$d</string>
     <string name="character_counter_overflowed_content_description">Character limit exceeded %1$d of %2$d</string>
     <string name="character_counter_pattern" translatable="false">%1$d/%2$d</string>
     <string name="clear_text_end_icon_content_description">Clear text</string>
     <string name="company_name">Rooys Soft Tech</string>
     <string name="company_name_full">Company: Rooys Soft Tech</string>
+    <string name="connect_platform_prompt">Connect an account to go Live while recording:</string>
+    <string name="connect_social_account_first">Please connect a Facebook, YouTube, or Twitter/X account and set it as default first.</string>
+    <string name="connected_accounts_header">Connected Accounts</string>
+    <string name="creator_transform_section">Creator Transform Mode (Audio &amp; Video)</string>
     <string name="crop_dimensions_title">Crop Width &amp; Height (Set Once)</string>
     <string name="crop_export_success">Video saved to Movies/ScreenRecorder</string>
+    <string name="crop_fix_image_btn">Crop &amp; Fix Image Resolution</string>
+    <string name="crop_fix_image_title">Crop &amp; Fix Image</string>
     <string name="crop_gesture_hint">Drag crop bars on video (Set Once)</string>
     <string name="crop_height_hint">Height (px)</string>
     <string name="crop_reset">Reset</string>
     <string name="crop_saved_once_badge">Saved (Set Once)</string>
     <string name="crop_trim_video">Crop &amp; Trim Video</string>
     <string name="crop_width_hint">Width (px)</string>
+    <string name="default_account_updated">Default live account set to %1$s</string>
+    <string name="default_badge">DEFAULT</string>
+    <string name="default_live_account_label">Default Live Account</string>
+    <string name="delete">Delete</string>
+    <string name="delete_failed_toast">Unable to delete file(s)</string>
+    <string name="delete_multi_msg">Delete %1$d selected items? This cannot be undone.</string>
+    <string name="delete_multi_title">Delete %1$d Files</string>
+    <string name="delete_single_msg">Delete "%1$s"? This cannot be undone.</string>
+    <string name="delete_single_title">Delete File</string>
+    <string name="deleted_multi_toast">%1$d files deleted</string>
+    <string name="deleted_single_toast">File deleted</string>
+    <string name="deselect_all">Deselect All</string>
+    <string name="details">Details</string>
+    <string name="details_title">File Details</string>
     <string name="developed_by">Developed by Amit Bharat</string>
     <string name="developed_by_full">Developed by: Amit Bharat</string>
+    <string name="edit">Edit</string>
+    <string name="edit_videos">Edit Videos</string>
+    <string name="enable_creator_transform">Voice &amp; Audio Pitch Shift (+4.5%) + Video Color/Zoom Transform</string>
+    <string name="enable_mirror_video">Mirror Recorded Video Horizontally</string>
     <string name="enable_watermark">Show Watermark on Recorded Video</string>
+    <string name="enter_account_name">Please enter an account name</string>
+    <string name="enter_spoken_text">Enter text to speak in the video</string>
+    <string name="enter_stream_key">Please enter a stream key</string>
     <string description="Screen reader announcement for when a checkbox is on error. [CHAR LIMIT=NONE]" name="error_a11y_label">
     Error: invalid
   </string>
@@ -2045,9 +2081,27 @@
     <string name="exposed_dropdown_menu_content_description">Show dropdown menu</string>
     <string name="fab_transformation_scrim_behavior" translatable="false">com.google.android.material.transformation.FabTransformationScrimBehavior</string>
     <string name="fab_transformation_sheet_behavior" translatable="false">com.google.android.material.transformation.FabTransformationSheetBehavior</string>
+    <string name="filter_all">All</string>
+    <string name="filter_screenshots">Screenshots</string>
+    <string name="filter_videos">Videos</string>
+    <string name="generate_video">Create Video</string>
+    <string name="generating_video">Generating video…</string>
+    <string name="gif_animation_style_label">GIF-Style Image Animation</string>
+    <string name="go_live">Go Live</string>
     <string name="hide_bottom_view_on_scroll_behavior" translatable="false">com.google.android.material.behavior.HideBottomViewOnScrollBehavior</string>
     <string description="Content description for an icon that appears in the title area of a dialog" name="icon_content_description">Dialog Icon</string>
+    <string name="image_preview_hint">Select an image or GIF to animate like a video</string>
+    <string name="image_text_to_video_btn">Image + Text to Video (AI Voice)</string>
+    <string name="image_text_to_video_title">Image + Text to Video</string>
     <string name="item_view_role_description">Tab</string>
+    <string name="lang_en_in">English (India)</string>
+    <string name="lang_hi_in">Hindi (India)</string>
+    <string name="live_connecting_fmt">Connecting Live to %1$s (%2$s)…</string>
+    <string name="live_error_fmt">Live stream error: %1$s</string>
+    <string name="live_on_short">LIVE ●</string>
+    <string name="live_short">LIVE</string>
+    <string name="live_started_fmt">LIVE on %1$s (%2$s)</string>
+    <string name="live_stopped_toast">Live stream stopped</string>
     <string name="m3_exceed_max_badge_text_suffix" translatable="false"><ns2:g example="Some te" id="part of a long text">%1$s</ns2:g><ns2:g example="…" id="suffix">%2$s</ns2:g></string>
     <string name="m3_ref_typeface_brand_medium" translatable="false">sans-serif-medium</string>
     <string name="m3_ref_typeface_brand_regular" translatable="false">sans-serif</string>
@@ -2064,6 +2118,7 @@
     <string name="m3_sys_motion_easing_standard" translatable="false">cubic-bezier(0.2, 0, 0, 1)</string>
     <string name="m3_sys_motion_easing_standard_accelerate" translatable="false">cubic-bezier(0.3, 0, 1, 1)</string>
     <string name="m3_sys_motion_easing_standard_decelerate" translatable="false">cubic-bezier(0, 0, 0, 1)</string>
+    <string name="manage_social_accounts">Social Accounts (FB / YT / X)</string>
     <string name="material_clock_display_divider" translatable="false">:</string>
     <string description="Description for the toggle to choose between AM and PM [CHAR_LIMIT=NONE]" name="material_clock_toggle_content_description">Select AM or PM</string>
     <string description="Spoken suffix for an hour in the 24-hour clock [CHAR_LIMIT=10]" name="material_hour_24h_suffix"><ns2:g id="number">%1$s</ns2:g> hours</string>
@@ -2086,6 +2141,7 @@
     <string description="Suffix for time in 12-hour standard, after noon. [CHAR_LIMIT=2]" name="material_timepicker_pm">PM</string>
     <string description="Title for the dialog with a time picker. [CHAR_LIMIT=32]" name="material_timepicker_select_time">Select time</string>
     <string name="material_timepicker_text_input_mode_description">Switch to text input mode for the time input.</string>
+    <string name="more_options">More Options</string>
     <string description="Content description for new notification (no number count) [CHAR_LIMIT=NONE]" name="mtrl_badge_numberless_content_description">New notification</string>
     <string name="mtrl_checkbox_button_icon_path_checked" translatable="false">M14,18.2 11.4,15.6 10,17 14,21 22,13 20.6,11.6z</string>
     <string name="mtrl_checkbox_button_icon_path_group_name" translatable="false">icon</string>
@@ -2154,11 +2210,18 @@
     <string name="mtrl_switch_track_path" translatable="false">M0,16 A16,16 0 0,1 16,0 H36 A16,16 0 0,1 36,32 H16 A16,16 0 0,1 0,16</string>
     <string description="Button text to indicate that the widget will ignore the user&apos;s selection [CHAR_LIMIT=16]" name="mtrl_timepicker_cancel">Cancel</string>
     <string description="Button text to indicate that the widget will save the user&apos;s selection [CHAR_LIMIT=16]" name="mtrl_timepicker_confirm">OK</string>
+    <string name="no_default_account">No account connected yet</string>
     <string name="no_recordings_yet">No recordings or screenshots yet. Tap Start Recording to capture your screen.</string>
+    <string name="no_social_accounts">No social media accounts connected. Tap Facebook, YouTube, or Twitter / X above to connect.</string>
     <string name="notification_channel_name">Screen Recording</string>
     <string name="notification_paused_text">Recording paused. Tap Resume to continue.</string>
     <string name="notification_recording_text">Recording screen &amp; audio. Tap Stop when finished.</string>
+    <string name="ok">OK</string>
+    <string name="open_item">Open</string>
+    <string name="open_platform_live_studio">Open Live Studio</string>
+    <string name="open_platform_studio_fmt">Open %1$s Live Studio</string>
     <string name="open_video">Play Any Video</string>
+    <string name="output_resolution_label">Output Video Size &amp; Ratio</string>
     <string name="overlay_permission_needed">Please allow "Display over other apps" so the floating Stop button stays visible.</string>
     <string name="password_toggle_content_description">Show password</string>
     <string name="path_password_eye" translatable="false">M12,4.5C7,4.5 2.73,7.61 1,12c1.73,4.39 6,7.5 11,7.5s9.27,-3.11 11,-7.5c-1.73,-4.39 -6,-7.5 -11,-7.5zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5zM12,9c-1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3 -1.34,-3 -3,-3z</string>
@@ -2166,19 +2229,46 @@
     <string name="path_password_eye_mask_visible" translatable="false">M2,4.27 L2,4.27 L4.54,1.73 L4.54,1.73 L4.54,1 L23,1 L23,23 L1,23 L1,4.27 Z</string>
     <string name="path_password_strike_through" translatable="false">M3.27,4.27 L19.74,20.74</string>
     <string name="pause_recording">Pause</string>
+    <string name="pick_image">Choose Image / GIF</string>
+    <string name="pick_short_video">Short Video</string>
+    <string name="pick_voice_audio">Pick Voice Audio</string>
+    <string name="platform_facebook">Facebook</string>
+    <string name="platform_twitter_x">Twitter / X</string>
+    <string name="platform_youtube">YouTube</string>
+    <string name="play_video">Play Video</string>
+    <string name="please_enter_text">Please enter text to be spoken.</string>
+    <string name="please_pick_image">Please select an image, GIF, or short video first.</string>
     <string name="pos_bottom_left">Bottom Left</string>
     <string name="pos_bottom_right">Bottom Right</string>
     <string name="pos_center">Center</string>
     <string name="pos_top_left">Top Left</string>
     <string name="pos_top_right">Top Right</string>
+    <string name="preview_voice">Preview Voice</string>
     <string name="quality_1080p">1080p Full HD (30 fps)</string>
     <string name="quality_720p">720p HD (30 fps)</string>
     <string name="ready_to_record">Ready to Record</string>
     <string name="recent_recordings">Recordings &amp; Screenshots</string>
+    <string name="record_my_voice">Record My Voice (3.5s)</string>
     <string name="recording_in_progress">Recording in progress…</string>
+    <string name="recording_my_voice">Listening… Speak now (3.5s)</string>
     <string name="recording_paused">Recording paused</string>
     <string name="recording_saved">Video saved to Movies/ScreenRecorder</string>
+    <string name="remove">Remove</string>
+    <string name="remove_account_msg">Remove "%1$s" from connected accounts?</string>
+    <string name="remove_account_title">Remove Account</string>
+    <string name="rename">Rename</string>
+    <string name="rename_failed">Unable to rename file</string>
+    <string name="rename_hint">File name</string>
+    <string name="rename_success">File renamed</string>
+    <string name="rename_title">Rename File</string>
+    <string name="res_landscape">16:9 (1280×720)</string>
+    <string name="res_portrait">9:16 (720×1280)</string>
+    <string name="res_square">1:1 (720×720)</string>
     <string name="resume_recording">Resume</string>
+    <string name="rtmp_url_hint">RTMP Server URL</string>
+    <string name="sample_voice_hindi">नमस्ते! यह चुनी हुई आवाज़ का पूर्वावलोकन है।</string>
+    <string name="sample_voice_text">Hello! This is a preview of the selected voice.</string>
+    <string name="save_account">Save Account</string>
     <string name="save_settings">Save Settings</string>
     <string name="screenshot">Screenshot</string>
     <string name="screenshot_saved">Screenshot saved to Pictures/ScreenRecorder</string>
@@ -2188,23 +2278,50 @@
   </string>
     <string description="Content description for the X button to clear text [CHAR_LIMIT=NONE]" name="searchview_clear_text_content_description">Clear text</string>
     <string description="Content description for the navigation button to return to the previous screen [CHAR_LIMIT=NONE]" name="searchview_navigation_content_description">Back</string>
+    <string name="select_all">Select All</string>
+    <string name="select_items">Select</string>
+    <string name="selected_count_fmt">%1$d selected</string>
     <string name="send_feedback">Send Feedback</string>
+    <string name="set_as_default_live">Set as Default Live Account</string>
+    <string name="set_default">Set Default</string>
     <string name="settings_saved">Settings saved</string>
     <string name="settings_title">Recorder &amp; Watermark Settings</string>
     <string name="share">Share</string>
     <string description="Title of the side sheet&apos;s accessibility pane that is spoken by TalkBack when the side sheet appears on screen. [CHAR_LIMIT=NONE]" name="side_sheet_accessibility_pane_title">Side Sheet</string>
     <string name="side_sheet_behavior" translatable="false">com.google.android.material.sidesheet.SideSheetBehavior</string>
+    <string name="social_accounts_title">Social Media Accounts</string>
+    <string name="speaking_preview_tap_stop">Speaking… (Tap to Stop)</string>
+    <string name="speaking_style_label">Speaking Style</string>
     <string name="start_recording">Start Recording</string>
     <string name="status_bar_notification_info_overflow">999+</string>
+    <string name="stop_live">Stop Live</string>
     <string name="stop_recording">Stop Recording</string>
+    <string name="stream_key_hint">Stream Key</string>
+    <string name="style_info">Information</string>
+    <string name="style_news">News</string>
+    <string name="style_song">Song</string>
+    <string name="style_story">Story</string>
+    <string name="tab_recording">Recording</string>
+    <string name="tab_text_to_video">Text to Video</string>
     <string name="take_screenshot">Take Screenshot</string>
+    <string name="tts_not_ready">Text-to-Speech engine is initializing, please try again.</string>
+    <string name="ttv_media_placeholder">Choose an Image / GIF (animates like GIF) or a Short Video (loops until speech finishes)</string>
+    <string name="video_generated_toast">Video created and saved to Movies/ScreenRecorder</string>
     <string name="video_quality_section">Video Quality</string>
+    <string name="voice_female">Female Voice</string>
+    <string name="voice_gender_label">Voice Version</string>
+    <string name="voice_language_label">Language / Accent</string>
+    <string name="voice_male">Male Voice</string>
+    <string name="voice_pitch_label">Voice Pitch</string>
+    <string name="voice_speed_label">Speaking Speed</string>
+    <string name="voice_tone_default_hint">Record or pick your voice sample, or adjust Pitch &amp; Speed</string>
     <string name="watermark_color">Text Color</string>
     <string name="watermark_opacity">Opacity</string>
     <string name="watermark_position">Position</string>
     <string name="watermark_section">Custom Video Watermark</string>
     <string name="watermark_size">Text Size</string>
     <string name="watermark_text_hint">Watermark Text</string>
+    <string name="your_voice_tone_label">Your Voice Tone (Custom, Not Default)</string>
     <style name="AlertDialog.AppCompat" parent="Base.AlertDialog.AppCompat"/>
     <style name="AlertDialog.AppCompat.Light" parent="Base.AlertDialog.AppCompat.Light"/>
     <style name="Animation.AppCompat.Dialog" parent="Base.Animation.AppCompat.Dialog"/>

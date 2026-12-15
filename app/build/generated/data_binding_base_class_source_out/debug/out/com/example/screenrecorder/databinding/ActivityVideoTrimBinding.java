@@ -4,6 +4,7 @@ package com.example.screenrecorder.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -30,6 +31,12 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
   private final ConstraintLayout rootView;
 
   @NonNull
+  public final MaterialButton btnAddOverlayAudio;
+
+  @NonNull
+  public final MaterialButton btnClearOverlayAudio;
+
+  @NonNull
   public final MaterialButton btnEndMinus;
 
   @NonNull
@@ -54,10 +61,28 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
   public final MaterialButton btnSetStart;
 
   @NonNull
+  public final MaterialButton btnSpeed115x;
+
+  @NonNull
+  public final MaterialButton btnSpeed125x;
+
+  @NonNull
+  public final MaterialButton btnSpeed15x;
+
+  @NonNull
+  public final MaterialButton btnSpeed1x;
+
+  @NonNull
+  public final MaterialButton btnSpeed2x;
+
+  @NonNull
   public final MaterialButton btnStartMinus;
 
   @NonNull
   public final MaterialButton btnStartPlus;
+
+  @NonNull
+  public final CheckBox cbMuteOriginalAudio;
 
   @NonNull
   public final VideoCropOverlayView cropOverlay;
@@ -70,6 +95,9 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
 
   @NonNull
   public final ProgressBar progressBarExport;
+
+  @NonNull
+  public final SeekBar sbOverlayAudioVol;
 
   @NonNull
   public final SeekBar seekBarVideo;
@@ -96,6 +124,12 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
   public final TextView tvExportProgress;
 
   @NonNull
+  public final TextView tvOverlayAudioName;
+
+  @NonNull
+  public final TextView tvSpeedLabel;
+
+  @NonNull
   public final TextView tvStartTime;
 
   @NonNull
@@ -105,20 +139,27 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
   public final VideoView videoView;
 
   private ActivityVideoTrimBinding(@NonNull ConstraintLayout rootView,
+      @NonNull MaterialButton btnAddOverlayAudio, @NonNull MaterialButton btnClearOverlayAudio,
       @NonNull MaterialButton btnEndMinus, @NonNull MaterialButton btnEndPlus,
       @NonNull MaterialButton btnExportTrim, @NonNull ImageButton btnPlayPausePreview,
       @NonNull MaterialButton btnPreviewSelection, @NonNull MaterialButton btnResetCrop,
       @NonNull MaterialButton btnSetEnd, @NonNull MaterialButton btnSetStart,
-      @NonNull MaterialButton btnStartMinus, @NonNull MaterialButton btnStartPlus,
+      @NonNull MaterialButton btnSpeed115x, @NonNull MaterialButton btnSpeed125x,
+      @NonNull MaterialButton btnSpeed15x, @NonNull MaterialButton btnSpeed1x,
+      @NonNull MaterialButton btnSpeed2x, @NonNull MaterialButton btnStartMinus,
+      @NonNull MaterialButton btnStartPlus, @NonNull CheckBox cbMuteOriginalAudio,
       @NonNull VideoCropOverlayView cropOverlay, @NonNull LinearLayout layoutExportProgress,
       @NonNull FrameLayout playerContainer, @NonNull ProgressBar progressBarExport,
-      @NonNull SeekBar seekBarVideo, @NonNull MaterialToolbar toolbar,
-      @NonNull ScrollView trimControlScroll, @NonNull TextView tvCropDimensions,
-      @NonNull TextView tvCropSavedBadge, @NonNull TextView tvCurrentPlayhead,
-      @NonNull TextView tvEndTime, @NonNull TextView tvExportProgress,
-      @NonNull TextView tvStartTime, @NonNull TextView tvTrimDuration,
-      @NonNull VideoView videoView) {
+      @NonNull SeekBar sbOverlayAudioVol, @NonNull SeekBar seekBarVideo,
+      @NonNull MaterialToolbar toolbar, @NonNull ScrollView trimControlScroll,
+      @NonNull TextView tvCropDimensions, @NonNull TextView tvCropSavedBadge,
+      @NonNull TextView tvCurrentPlayhead, @NonNull TextView tvEndTime,
+      @NonNull TextView tvExportProgress, @NonNull TextView tvOverlayAudioName,
+      @NonNull TextView tvSpeedLabel, @NonNull TextView tvStartTime,
+      @NonNull TextView tvTrimDuration, @NonNull VideoView videoView) {
     this.rootView = rootView;
+    this.btnAddOverlayAudio = btnAddOverlayAudio;
+    this.btnClearOverlayAudio = btnClearOverlayAudio;
     this.btnEndMinus = btnEndMinus;
     this.btnEndPlus = btnEndPlus;
     this.btnExportTrim = btnExportTrim;
@@ -127,12 +168,19 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
     this.btnResetCrop = btnResetCrop;
     this.btnSetEnd = btnSetEnd;
     this.btnSetStart = btnSetStart;
+    this.btnSpeed115x = btnSpeed115x;
+    this.btnSpeed125x = btnSpeed125x;
+    this.btnSpeed15x = btnSpeed15x;
+    this.btnSpeed1x = btnSpeed1x;
+    this.btnSpeed2x = btnSpeed2x;
     this.btnStartMinus = btnStartMinus;
     this.btnStartPlus = btnStartPlus;
+    this.cbMuteOriginalAudio = cbMuteOriginalAudio;
     this.cropOverlay = cropOverlay;
     this.layoutExportProgress = layoutExportProgress;
     this.playerContainer = playerContainer;
     this.progressBarExport = progressBarExport;
+    this.sbOverlayAudioVol = sbOverlayAudioVol;
     this.seekBarVideo = seekBarVideo;
     this.toolbar = toolbar;
     this.trimControlScroll = trimControlScroll;
@@ -141,6 +189,8 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
     this.tvCurrentPlayhead = tvCurrentPlayhead;
     this.tvEndTime = tvEndTime;
     this.tvExportProgress = tvExportProgress;
+    this.tvOverlayAudioName = tvOverlayAudioName;
+    this.tvSpeedLabel = tvSpeedLabel;
     this.tvStartTime = tvStartTime;
     this.tvTrimDuration = tvTrimDuration;
     this.videoView = videoView;
@@ -173,6 +223,18 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnAddOverlayAudio;
+      MaterialButton btnAddOverlayAudio = ViewBindings.findChildViewById(rootView, id);
+      if (btnAddOverlayAudio == null) {
+        break missingId;
+      }
+
+      id = R.id.btnClearOverlayAudio;
+      MaterialButton btnClearOverlayAudio = ViewBindings.findChildViewById(rootView, id);
+      if (btnClearOverlayAudio == null) {
+        break missingId;
+      }
+
       id = R.id.btnEndMinus;
       MaterialButton btnEndMinus = ViewBindings.findChildViewById(rootView, id);
       if (btnEndMinus == null) {
@@ -221,6 +283,36 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.btnSpeed115x;
+      MaterialButton btnSpeed115x = ViewBindings.findChildViewById(rootView, id);
+      if (btnSpeed115x == null) {
+        break missingId;
+      }
+
+      id = R.id.btnSpeed125x;
+      MaterialButton btnSpeed125x = ViewBindings.findChildViewById(rootView, id);
+      if (btnSpeed125x == null) {
+        break missingId;
+      }
+
+      id = R.id.btnSpeed15x;
+      MaterialButton btnSpeed15x = ViewBindings.findChildViewById(rootView, id);
+      if (btnSpeed15x == null) {
+        break missingId;
+      }
+
+      id = R.id.btnSpeed1x;
+      MaterialButton btnSpeed1x = ViewBindings.findChildViewById(rootView, id);
+      if (btnSpeed1x == null) {
+        break missingId;
+      }
+
+      id = R.id.btnSpeed2x;
+      MaterialButton btnSpeed2x = ViewBindings.findChildViewById(rootView, id);
+      if (btnSpeed2x == null) {
+        break missingId;
+      }
+
       id = R.id.btnStartMinus;
       MaterialButton btnStartMinus = ViewBindings.findChildViewById(rootView, id);
       if (btnStartMinus == null) {
@@ -230,6 +322,12 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
       id = R.id.btnStartPlus;
       MaterialButton btnStartPlus = ViewBindings.findChildViewById(rootView, id);
       if (btnStartPlus == null) {
+        break missingId;
+      }
+
+      id = R.id.cbMuteOriginalAudio;
+      CheckBox cbMuteOriginalAudio = ViewBindings.findChildViewById(rootView, id);
+      if (cbMuteOriginalAudio == null) {
         break missingId;
       }
 
@@ -254,6 +352,12 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
       id = R.id.progressBarExport;
       ProgressBar progressBarExport = ViewBindings.findChildViewById(rootView, id);
       if (progressBarExport == null) {
+        break missingId;
+      }
+
+      id = R.id.sbOverlayAudioVol;
+      SeekBar sbOverlayAudioVol = ViewBindings.findChildViewById(rootView, id);
+      if (sbOverlayAudioVol == null) {
         break missingId;
       }
 
@@ -305,6 +409,18 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tvOverlayAudioName;
+      TextView tvOverlayAudioName = ViewBindings.findChildViewById(rootView, id);
+      if (tvOverlayAudioName == null) {
+        break missingId;
+      }
+
+      id = R.id.tvSpeedLabel;
+      TextView tvSpeedLabel = ViewBindings.findChildViewById(rootView, id);
+      if (tvSpeedLabel == null) {
+        break missingId;
+      }
+
       id = R.id.tvStartTime;
       TextView tvStartTime = ViewBindings.findChildViewById(rootView, id);
       if (tvStartTime == null) {
@@ -323,11 +439,13 @@ public final class ActivityVideoTrimBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityVideoTrimBinding((ConstraintLayout) rootView, btnEndMinus, btnEndPlus,
-          btnExportTrim, btnPlayPausePreview, btnPreviewSelection, btnResetCrop, btnSetEnd,
-          btnSetStart, btnStartMinus, btnStartPlus, cropOverlay, layoutExportProgress,
-          playerContainer, progressBarExport, seekBarVideo, toolbar, trimControlScroll,
-          tvCropDimensions, tvCropSavedBadge, tvCurrentPlayhead, tvEndTime, tvExportProgress,
+      return new ActivityVideoTrimBinding((ConstraintLayout) rootView, btnAddOverlayAudio,
+          btnClearOverlayAudio, btnEndMinus, btnEndPlus, btnExportTrim, btnPlayPausePreview,
+          btnPreviewSelection, btnResetCrop, btnSetEnd, btnSetStart, btnSpeed115x, btnSpeed125x,
+          btnSpeed15x, btnSpeed1x, btnSpeed2x, btnStartMinus, btnStartPlus, cbMuteOriginalAudio,
+          cropOverlay, layoutExportProgress, playerContainer, progressBarExport, sbOverlayAudioVol,
+          seekBarVideo, toolbar, trimControlScroll, tvCropDimensions, tvCropSavedBadge,
+          tvCurrentPlayhead, tvEndTime, tvExportProgress, tvOverlayAudioName, tvSpeedLabel,
           tvStartTime, tvTrimDuration, videoView);
     }
     String missingId = rootView.getResources().getResourceName(id);

@@ -33,12 +33,13 @@ public class AudioCaptureEncoder {
     private static final int BYTES_PER_FRAME = SAMPLES_PER_FRAME * CHANNEL_COUNT * 2; // 16-bit PCM stereo
     private static final int PITCH_WINDOW_FRAMES = 2048;
     private static final int PITCH_WINDOW_MASK = PITCH_WINDOW_FRAMES - 1;
-    private static final float PITCH_SHIFT_FACTOR = 1.025f; // Subtle +2.5% tune shift
+    private static final float DEFAULT_PITCH_SHIFT = 1.045f; // +4.5% voice & audio tune shift
 
     private final int audioMode;
     private final MediaProjection mediaProjection;
     private final MediaMuxerWrapper muxerWrapper;
     private final long startTimeNs;
+    private final float pitchShiftFactor;
 
     private final float[] ringLeft = new float[PITCH_WINDOW_FRAMES];
     private final float[] ringRight = new float[PITCH_WINDOW_FRAMES];
@@ -59,11 +60,13 @@ public class AudioCaptureEncoder {
     private int audioTrackIndex = -1;
 
     public AudioCaptureEncoder(int audioMode, MediaProjection mediaProjection,
-                               MediaMuxerWrapper muxerWrapper, long startTimeNs) {
+                               MediaMuxerWrapper muxerWrapper, long startTimeNs,
+                               boolean creatorTransformEnabled) {
         this.audioMode = audioMode;
         this.mediaProjection = mediaProjection;
         this.muxerWrapper = muxerWrapper;
         this.startTimeNs = startTimeNs;
+        this.pitchShiftFactor = creatorTransformEnabled ? DEFAULT_PITCH_SHIFT : 1.0f;
     }
 
     @SuppressLint("MissingPermission")
@@ -184,9 +187,12 @@ public class AudioCaptureEncoder {
      * from the source video while preserving duration and A/V sync.
      */
     private void applySubtlePitchShift(byte[] pcm, int byteCount) {
+        if (Math.abs(pitchShiftFactor - 1.0f) < 0.001f) {
+            return;
+        }
         int frames = byteCount / 4; // 2 channels * 2 bytes per sample
         float maxDelay = PITCH_WINDOW_FRAMES - 4.0f;
-        float phaseStep = (1.0f - PITCH_SHIFT_FACTOR) / maxDelay;
+        float phaseStep = (1.0f - pitchShiftFactor) / maxDelay;
 
         for (int f = 0; f < frames; f++) {
             int offset = f * 4;

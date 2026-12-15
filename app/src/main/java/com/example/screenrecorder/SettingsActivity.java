@@ -108,6 +108,9 @@ public class SettingsActivity extends AppCompatActivity {
             binding.rbQuality1080.setChecked(true);
         }
 
+        binding.switchCreatorTransform.setChecked(settings.isCreatorTransformEnabled());
+        binding.switchMirrorVideo.setChecked(settings.isMirrorVideoEnabled());
+
         updatePreview();
     }
 
@@ -220,5 +223,8 @@ public class SettingsActivity extends AppCompatActivity {
         } else {
             settings.setVideoQuality(WatermarkSettings.QUALITY_1080P);
         }
+
+        settings.setCreatorTransformEnabled(binding.switchCreatorTransform.isChecked());
+        settings.setMirrorVideoEnabled(binding.switchMirrorVideo.isChecked());
     }
 }

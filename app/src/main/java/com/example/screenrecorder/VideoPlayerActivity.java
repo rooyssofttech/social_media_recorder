@@ -1,15 +1,23 @@
 package com.example.screenrecorder;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentSender;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.MediaController;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.screenrecorder.databinding.ActivityVideoPlayerBinding;
+
+import java.util.Collections;
 
 public class VideoPlayerActivity extends AppCompatActivity {
 
@@ -18,6 +26,16 @@ public class VideoPlayerActivity extends AppCompatActivity {
 
     private ActivityVideoPlayerBinding binding;
     private Uri videoUri;
+
+    private final ActivityResultLauncher<IntentSenderRequest> deletePermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    Toast.makeText(this, R.string.deleted_single_toast, Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(this, R.string.delete_failed_toast, Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -42,6 +60,7 @@ public class VideoPlayerActivity extends AppCompatActivity {
         binding.toolbar.setNavigationOnClickListener(v -> finish());
         binding.btnTrimCrop.setOnClickListener(v -> openCropTrim());
         binding.btnShare.setOnClickListener(v -> shareVideo());
+        binding.btnDelete.setOnClickListener(v -> confirmDeleteVideo());
 
         if (videoUri == null) {
             Toast.makeText(this, "Unable to open video", Toast.LENGTH_SHORT).show();
@@ -89,10 +108,44 @@ public class VideoPlayerActivity extends AppCompatActivity {
         if (videoUri == null) {
             return;
         }
-        Intent share = new Intent(Intent.ACTION_SEND);
-        share.setType("video/mp4");
-        share.putExtra(Intent.EXTRA_STREAM, videoUri);
-        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(share, getString(R.string.share)));
+        MediaFileHelper.shareSingle(this, videoUri, true, getString(R.string.share));
+    }
+
+    private void confirmDeleteVideo() {
+        if (videoUri == null) {
+            return;
+        }
+        if (binding.videoView.isPlaying()) {
+            binding.videoView.pause();
+        }
+        String title = binding.toolbar.getTitle() != null
+                ? binding.toolbar.getTitle().toString()
+                : getString(R.string.recent_recordings);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_single_title)
+                .setMessage(getString(R.string.delete_single_msg, title))
+                .setPositiveButton(R.string.delete, (dialog, which) ->
+                        MediaFileHelper.deleteMediaItems(
+                                this,
+                                Collections.singletonList(videoUri),
+                                new MediaFileHelper.DeleteResultCallback() {
+                                    @Override
+                                    public void onDeleted(int deletedCount) {
+                                        Toast.makeText(VideoPlayerActivity.this, R.string.deleted_single_toast, Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    }
+
+                                    @Override
+                                    public void onPermissionRequired(IntentSender intentSender) {
+                                        deletePermissionLauncher.launch(new IntentSenderRequest.Builder(intentSender).build());
+                                    }
+
+                                    @Override
+                                    public void onFailed() {
+                                        Toast.makeText(VideoPlayerActivity.this, R.string.delete_failed_toast, Toast.LENGTH_SHORT).show();
+                                    }
+                                }))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 }

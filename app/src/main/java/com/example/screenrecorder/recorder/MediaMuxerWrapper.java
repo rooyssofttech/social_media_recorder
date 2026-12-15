@@ -7,6 +7,7 @@ import android.util.Log;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Thread-safe wrapper around {@link MediaMuxer} that waits for all active tracks
@@ -21,6 +22,9 @@ public class MediaMuxerWrapper {
 
     private int videoTrackIndex = -1;
     private int audioTrackIndex = -1;
+    private MediaFormat videoFormat;
+    private MediaFormat audioFormat;
+    private final CopyOnWriteArrayList<RtmpLiveStreamer> liveStreamers = new CopyOnWriteArrayList<>();
     private int addedTracks = 0;
     private int endedTracks = 0;
     private boolean started = false;
@@ -38,8 +42,13 @@ public class MediaMuxerWrapper {
         int trackIndex = muxer.addTrack(format);
         if (isVideo) {
             videoTrackIndex = trackIndex;
+            videoFormat = format;
         } else {
             audioTrackIndex = trackIndex;
+            audioFormat = format;
+        }
+        for (RtmpLiveStreamer streamer : liveStreamers) {
+            streamer.setFormats(videoFormat, audioFormat);
         }
         addedTracks++;
         if (addedTracks == expectedTrackCount) {
@@ -78,6 +87,37 @@ public class MediaMuxerWrapper {
             return;
         }
         muxer.writeSampleData(trackIndex, byteBuf, bufferInfo);
+        if (!liveStreamers.isEmpty()) {
+            boolean isVideo = (trackIndex == videoTrackIndex);
+            for (RtmpLiveStreamer streamer : liveStreamers) {
+                streamer.enqueueSample(isVideo, byteBuf, bufferInfo);
+            }
+        }
+    }
+
+    public synchronized void setLiveStreamer(RtmpLiveStreamer streamer) {
+        liveStreamers.clear();
+        if (streamer != null) {
+            streamer.setFormats(videoFormat, audioFormat);
+            liveStreamers.add(streamer);
+        }
+    }
+
+    public synchronized void addLiveStreamer(RtmpLiveStreamer streamer) {
+        if (streamer != null && !liveStreamers.contains(streamer)) {
+            streamer.setFormats(videoFormat, audioFormat);
+            liveStreamers.add(streamer);
+        }
+    }
+
+    public synchronized void removeLiveStreamer(RtmpLiveStreamer streamer) {
+        if (streamer != null) {
+            liveStreamers.remove(streamer);
+        }
+    }
+
+    public synchronized void clearLiveStreamers() {
+        liveStreamers.clear();
     }
 
     public synchronized void notifyTrackEnded() {

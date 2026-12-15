@@ -24,6 +24,7 @@ import java.util.Locale;
 public class FloatingOverlayManager {
 
     public interface OverlayActionListener {
+        void onLiveClicked();
         void onScreenshotClicked();
         void onPauseResumeClicked();
         void onStopClicked();
@@ -36,6 +37,7 @@ public class FloatingOverlayManager {
 
     private View overlayView;
     private TextView timerText;
+    private TextView btnLive;
     private ImageButton btnPause;
     private WindowManager.LayoutParams layoutParams;
     private long startTimeMs;
@@ -73,6 +75,7 @@ public class FloatingOverlayManager {
         }
         overlayView = LayoutInflater.from(context).inflate(R.layout.overlay_recording, null);
         timerText = overlayView.findViewById(R.id.tvOverlayTimer);
+        btnLive = overlayView.findViewById(R.id.btnOverlayLive);
         ImageButton btnScreenshot = overlayView.findViewById(R.id.btnOverlayScreenshot);
         btnPause = overlayView.findViewById(R.id.btnOverlayPause);
         ImageButton btnStop = overlayView.findViewById(R.id.btnOverlayStop);
@@ -88,6 +91,12 @@ public class FloatingOverlayManager {
         layoutParams.gravity = Gravity.TOP | Gravity.START;
         layoutParams.x = 12;
         layoutParams.y = 24;
+
+        btnLive.setOnClickListener(v -> {
+            if (actionListener != null) {
+                actionListener.onLiveClicked();
+            }
+        });
 
         btnScreenshot.setOnClickListener(v -> {
             if (actionListener != null) {
@@ -144,6 +153,14 @@ public class FloatingOverlayManager {
         handler.post(timerRunnable);
     }
 
+    public void setLiveState(boolean isLive) {
+        if (btnLive != null) {
+            btnLive.setBackgroundResource(isLive
+                    ? R.drawable.bg_live_pill_on : R.drawable.bg_live_pill_off);
+            btnLive.setText(isLive ? R.string.live_on_short : R.string.live_short);
+        }
+    }
+
     public void setPaused(boolean isPaused) {
         if (isPaused && !paused) {
             paused = true;
@@ -168,6 +185,7 @@ public class FloatingOverlayManager {
             }
             overlayView = null;
             timerText = null;
+            btnLive = null;
             btnPause = null;
         }
         paused = false;

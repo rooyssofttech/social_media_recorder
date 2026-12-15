@@ -4,6 +4,7 @@ package com.example.screenrecorder.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -12,6 +13,7 @@ import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.example.screenrecorder.R;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import java.lang.NullPointerException;
 import java.lang.Override;
 import java.lang.String;
@@ -19,6 +21,15 @@ import java.lang.String;
 public final class ItemRecordingBinding implements ViewBinding {
   @NonNull
   private final MaterialCardView rootView;
+
+  @NonNull
+  public final ImageButton btnMore;
+
+  @NonNull
+  public final MaterialCardView cardItem;
+
+  @NonNull
+  public final MaterialCheckBox cbSelect;
 
   @NonNull
   public final ImageView ivActionIcon;
@@ -32,10 +43,14 @@ public final class ItemRecordingBinding implements ViewBinding {
   @NonNull
   public final TextView tvVideoTitle;
 
-  private ItemRecordingBinding(@NonNull MaterialCardView rootView, @NonNull ImageView ivActionIcon,
-      @NonNull ImageView ivTypeIcon, @NonNull TextView tvVideoMeta,
+  private ItemRecordingBinding(@NonNull MaterialCardView rootView, @NonNull ImageButton btnMore,
+      @NonNull MaterialCardView cardItem, @NonNull MaterialCheckBox cbSelect,
+      @NonNull ImageView ivActionIcon, @NonNull ImageView ivTypeIcon, @NonNull TextView tvVideoMeta,
       @NonNull TextView tvVideoTitle) {
     this.rootView = rootView;
+    this.btnMore = btnMore;
+    this.cardItem = cardItem;
+    this.cbSelect = cbSelect;
     this.ivActionIcon = ivActionIcon;
     this.ivTypeIcon = ivTypeIcon;
     this.tvVideoMeta = tvVideoMeta;
@@ -69,6 +84,20 @@ public final class ItemRecordingBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnMore;
+      ImageButton btnMore = ViewBindings.findChildViewById(rootView, id);
+      if (btnMore == null) {
+        break missingId;
+      }
+
+      MaterialCardView cardItem = (MaterialCardView) rootView;
+
+      id = R.id.cbSelect;
+      MaterialCheckBox cbSelect = ViewBindings.findChildViewById(rootView, id);
+      if (cbSelect == null) {
+        break missingId;
+      }
+
       id = R.id.ivActionIcon;
       ImageView ivActionIcon = ViewBindings.findChildViewById(rootView, id);
       if (ivActionIcon == null) {
@@ -93,8 +122,8 @@ public final class ItemRecordingBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ItemRecordingBinding((MaterialCardView) rootView, ivActionIcon, ivTypeIcon,
-          tvVideoMeta, tvVideoTitle);
+      return new ItemRecordingBinding((MaterialCardView) rootView, btnMore, cardItem, cbSelect,
+          ivActionIcon, ivTypeIcon, tvVideoMeta, tvVideoTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -4,9 +4,12 @@ package com.example.screenrecorder.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.Barrier;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
@@ -14,7 +17,9 @@ import androidx.viewbinding.ViewBindings;
 import com.example.screenrecorder.R;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.tabs.TabLayout;
 import java.lang.NullPointerException;
 import java.lang.Override;
 import java.lang.String;
@@ -24,10 +29,46 @@ public final class ActivityMainBinding implements ViewBinding {
   private final ConstraintLayout rootView;
 
   @NonNull
+  public final ImageButton btnCloseSelection;
+
+  @NonNull
+  public final ImageButton btnDeleteSelected;
+
+  @NonNull
+  public final MaterialButton btnEditVideos;
+
+  @NonNull
+  public final MaterialButton btnFilterAll;
+
+  @NonNull
+  public final MaterialButton btnFilterImages;
+
+  @NonNull
+  public final MaterialButton btnFilterVideos;
+
+  @NonNull
+  public final MaterialButton btnGoLive;
+
+  @NonNull
   public final MaterialButton btnPauseResume;
 
   @NonNull
+  public final MaterialButton btnPlayVideo;
+
+  @NonNull
   public final MaterialButton btnRecordToggle;
+
+  @NonNull
+  public final ImageButton btnSelectAll;
+
+  @NonNull
+  public final MaterialButton btnSelectMode;
+
+  @NonNull
+  public final ImageButton btnShareSelected;
+
+  @NonNull
+  public final MaterialButton btnSocialAccounts;
 
   @NonNull
   public final MaterialButton btnTakeScreenshot;
@@ -36,7 +77,28 @@ public final class ActivityMainBinding implements ViewBinding {
   public final MaterialCardView cardControl;
 
   @NonNull
+  public final MaterialButtonToggleGroup filterGroup;
+
+  @NonNull
+  public final Barrier headerBarrier;
+
+  @NonNull
+  public final LinearLayout normalHeaderRow;
+
+  @NonNull
   public final RecyclerView rvRecordings;
+
+  @NonNull
+  public final MaterialCardView selectionBar;
+
+  @NonNull
+  public final TabLayout tabLayout;
+
+  @NonNull
+  public final ConstraintLayout tabRecordingContainer;
+
+  @NonNull
+  public final LayoutTextToVideoTabBinding tabTextToVideo;
 
   @NonNull
   public final MaterialToolbar toolbar;
@@ -48,7 +110,13 @@ public final class ActivityMainBinding implements ViewBinding {
   public final TextView tvEmptyRecordings;
 
   @NonNull
+  public final TextView tvLiveAccountSummary;
+
+  @NonNull
   public final TextView tvRecordingsHeader;
+
+  @NonNull
+  public final TextView tvSelectionCount;
 
   @NonNull
   public final TextView tvStatus;
@@ -57,22 +125,54 @@ public final class ActivityMainBinding implements ViewBinding {
   public final TextView tvWatermarkSummary;
 
   private ActivityMainBinding(@NonNull ConstraintLayout rootView,
-      @NonNull MaterialButton btnPauseResume, @NonNull MaterialButton btnRecordToggle,
+      @NonNull ImageButton btnCloseSelection, @NonNull ImageButton btnDeleteSelected,
+      @NonNull MaterialButton btnEditVideos, @NonNull MaterialButton btnFilterAll,
+      @NonNull MaterialButton btnFilterImages, @NonNull MaterialButton btnFilterVideos,
+      @NonNull MaterialButton btnGoLive, @NonNull MaterialButton btnPauseResume,
+      @NonNull MaterialButton btnPlayVideo, @NonNull MaterialButton btnRecordToggle,
+      @NonNull ImageButton btnSelectAll, @NonNull MaterialButton btnSelectMode,
+      @NonNull ImageButton btnShareSelected, @NonNull MaterialButton btnSocialAccounts,
       @NonNull MaterialButton btnTakeScreenshot, @NonNull MaterialCardView cardControl,
-      @NonNull RecyclerView rvRecordings, @NonNull MaterialToolbar toolbar,
+      @NonNull MaterialButtonToggleGroup filterGroup, @NonNull Barrier headerBarrier,
+      @NonNull LinearLayout normalHeaderRow, @NonNull RecyclerView rvRecordings,
+      @NonNull MaterialCardView selectionBar, @NonNull TabLayout tabLayout,
+      @NonNull ConstraintLayout tabRecordingContainer,
+      @NonNull LayoutTextToVideoTabBinding tabTextToVideo, @NonNull MaterialToolbar toolbar,
       @NonNull TextView tvAudioSummary, @NonNull TextView tvEmptyRecordings,
-      @NonNull TextView tvRecordingsHeader, @NonNull TextView tvStatus,
+      @NonNull TextView tvLiveAccountSummary, @NonNull TextView tvRecordingsHeader,
+      @NonNull TextView tvSelectionCount, @NonNull TextView tvStatus,
       @NonNull TextView tvWatermarkSummary) {
     this.rootView = rootView;
+    this.btnCloseSelection = btnCloseSelection;
+    this.btnDeleteSelected = btnDeleteSelected;
+    this.btnEditVideos = btnEditVideos;
+    this.btnFilterAll = btnFilterAll;
+    this.btnFilterImages = btnFilterImages;
+    this.btnFilterVideos = btnFilterVideos;
+    this.btnGoLive = btnGoLive;
     this.btnPauseResume = btnPauseResume;
+    this.btnPlayVideo = btnPlayVideo;
     this.btnRecordToggle = btnRecordToggle;
+    this.btnSelectAll = btnSelectAll;
+    this.btnSelectMode = btnSelectMode;
+    this.btnShareSelected = btnShareSelected;
+    this.btnSocialAccounts = btnSocialAccounts;
     this.btnTakeScreenshot = btnTakeScreenshot;
     this.cardControl = cardControl;
+    this.filterGroup = filterGroup;
+    this.headerBarrier = headerBarrier;
+    this.normalHeaderRow = normalHeaderRow;
     this.rvRecordings = rvRecordings;
+    this.selectionBar = selectionBar;
+    this.tabLayout = tabLayout;
+    this.tabRecordingContainer = tabRecordingContainer;
+    this.tabTextToVideo = tabTextToVideo;
     this.toolbar = toolbar;
     this.tvAudioSummary = tvAudioSummary;
     this.tvEmptyRecordings = tvEmptyRecordings;
+    this.tvLiveAccountSummary = tvLiveAccountSummary;
     this.tvRecordingsHeader = tvRecordingsHeader;
+    this.tvSelectionCount = tvSelectionCount;
     this.tvStatus = tvStatus;
     this.tvWatermarkSummary = tvWatermarkSummary;
   }
@@ -104,15 +204,87 @@ public final class ActivityMainBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnCloseSelection;
+      ImageButton btnCloseSelection = ViewBindings.findChildViewById(rootView, id);
+      if (btnCloseSelection == null) {
+        break missingId;
+      }
+
+      id = R.id.btnDeleteSelected;
+      ImageButton btnDeleteSelected = ViewBindings.findChildViewById(rootView, id);
+      if (btnDeleteSelected == null) {
+        break missingId;
+      }
+
+      id = R.id.btnEditVideos;
+      MaterialButton btnEditVideos = ViewBindings.findChildViewById(rootView, id);
+      if (btnEditVideos == null) {
+        break missingId;
+      }
+
+      id = R.id.btnFilterAll;
+      MaterialButton btnFilterAll = ViewBindings.findChildViewById(rootView, id);
+      if (btnFilterAll == null) {
+        break missingId;
+      }
+
+      id = R.id.btnFilterImages;
+      MaterialButton btnFilterImages = ViewBindings.findChildViewById(rootView, id);
+      if (btnFilterImages == null) {
+        break missingId;
+      }
+
+      id = R.id.btnFilterVideos;
+      MaterialButton btnFilterVideos = ViewBindings.findChildViewById(rootView, id);
+      if (btnFilterVideos == null) {
+        break missingId;
+      }
+
+      id = R.id.btnGoLive;
+      MaterialButton btnGoLive = ViewBindings.findChildViewById(rootView, id);
+      if (btnGoLive == null) {
+        break missingId;
+      }
+
       id = R.id.btnPauseResume;
       MaterialButton btnPauseResume = ViewBindings.findChildViewById(rootView, id);
       if (btnPauseResume == null) {
         break missingId;
       }
 
+      id = R.id.btnPlayVideo;
+      MaterialButton btnPlayVideo = ViewBindings.findChildViewById(rootView, id);
+      if (btnPlayVideo == null) {
+        break missingId;
+      }
+
       id = R.id.btnRecordToggle;
       MaterialButton btnRecordToggle = ViewBindings.findChildViewById(rootView, id);
       if (btnRecordToggle == null) {
+        break missingId;
+      }
+
+      id = R.id.btnSelectAll;
+      ImageButton btnSelectAll = ViewBindings.findChildViewById(rootView, id);
+      if (btnSelectAll == null) {
+        break missingId;
+      }
+
+      id = R.id.btnSelectMode;
+      MaterialButton btnSelectMode = ViewBindings.findChildViewById(rootView, id);
+      if (btnSelectMode == null) {
+        break missingId;
+      }
+
+      id = R.id.btnShareSelected;
+      ImageButton btnShareSelected = ViewBindings.findChildViewById(rootView, id);
+      if (btnShareSelected == null) {
+        break missingId;
+      }
+
+      id = R.id.btnSocialAccounts;
+      MaterialButton btnSocialAccounts = ViewBindings.findChildViewById(rootView, id);
+      if (btnSocialAccounts == null) {
         break missingId;
       }
 
@@ -128,11 +300,54 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.filterGroup;
+      MaterialButtonToggleGroup filterGroup = ViewBindings.findChildViewById(rootView, id);
+      if (filterGroup == null) {
+        break missingId;
+      }
+
+      id = R.id.headerBarrier;
+      Barrier headerBarrier = ViewBindings.findChildViewById(rootView, id);
+      if (headerBarrier == null) {
+        break missingId;
+      }
+
+      id = R.id.normalHeaderRow;
+      LinearLayout normalHeaderRow = ViewBindings.findChildViewById(rootView, id);
+      if (normalHeaderRow == null) {
+        break missingId;
+      }
+
       id = R.id.rvRecordings;
       RecyclerView rvRecordings = ViewBindings.findChildViewById(rootView, id);
       if (rvRecordings == null) {
         break missingId;
       }
+
+      id = R.id.selectionBar;
+      MaterialCardView selectionBar = ViewBindings.findChildViewById(rootView, id);
+      if (selectionBar == null) {
+        break missingId;
+      }
+
+      id = R.id.tabLayout;
+      TabLayout tabLayout = ViewBindings.findChildViewById(rootView, id);
+      if (tabLayout == null) {
+        break missingId;
+      }
+
+      id = R.id.tabRecordingContainer;
+      ConstraintLayout tabRecordingContainer = ViewBindings.findChildViewById(rootView, id);
+      if (tabRecordingContainer == null) {
+        break missingId;
+      }
+
+      id = R.id.tabTextToVideo;
+      View tabTextToVideo = ViewBindings.findChildViewById(rootView, id);
+      if (tabTextToVideo == null) {
+        break missingId;
+      }
+      LayoutTextToVideoTabBinding binding_tabTextToVideo = LayoutTextToVideoTabBinding.bind(tabTextToVideo);
 
       id = R.id.toolbar;
       MaterialToolbar toolbar = ViewBindings.findChildViewById(rootView, id);
@@ -152,9 +367,21 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tvLiveAccountSummary;
+      TextView tvLiveAccountSummary = ViewBindings.findChildViewById(rootView, id);
+      if (tvLiveAccountSummary == null) {
+        break missingId;
+      }
+
       id = R.id.tvRecordingsHeader;
       TextView tvRecordingsHeader = ViewBindings.findChildViewById(rootView, id);
       if (tvRecordingsHeader == null) {
+        break missingId;
+      }
+
+      id = R.id.tvSelectionCount;
+      TextView tvSelectionCount = ViewBindings.findChildViewById(rootView, id);
+      if (tvSelectionCount == null) {
         break missingId;
       }
 
@@ -170,9 +397,13 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityMainBinding((ConstraintLayout) rootView, btnPauseResume, btnRecordToggle,
-          btnTakeScreenshot, cardControl, rvRecordings, toolbar, tvAudioSummary, tvEmptyRecordings,
-          tvRecordingsHeader, tvStatus, tvWatermarkSummary);
+      return new ActivityMainBinding((ConstraintLayout) rootView, btnCloseSelection,
+          btnDeleteSelected, btnEditVideos, btnFilterAll, btnFilterImages, btnFilterVideos,
+          btnGoLive, btnPauseResume, btnPlayVideo, btnRecordToggle, btnSelectAll, btnSelectMode,
+          btnShareSelected, btnSocialAccounts, btnTakeScreenshot, cardControl, filterGroup,
+          headerBarrier, normalHeaderRow, rvRecordings, selectionBar, tabLayout,
+          tabRecordingContainer, binding_tabTextToVideo, toolbar, tvAudioSummary, tvEmptyRecordings,
+          tvLiveAccountSummary, tvRecordingsHeader, tvSelectionCount, tvStatus, tvWatermarkSummary);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -19,6 +19,8 @@ public class WatermarkSettings {
     private static final String KEY_WATERMARK_COLOR = "watermark_color";
     private static final String KEY_AUDIO_MODE = "audio_mode";
     private static final String KEY_VIDEO_QUALITY = "video_quality";
+    private static final String KEY_CREATOR_TRANSFORM = "creator_transform_enabled";
+    private static final String KEY_MIRROR_VIDEO = "mirror_video_enabled";
 
     public static final int POS_TOP_LEFT = 0;
     public static final int POS_TOP_RIGHT = 1;
@@ -103,5 +105,21 @@ public class WatermarkSettings {
 
     public void setVideoQuality(int quality) {
         prefs.edit().putInt(KEY_VIDEO_QUALITY, quality).apply();
+    }
+
+    public boolean isCreatorTransformEnabled() {
+        return prefs.getBoolean(KEY_CREATOR_TRANSFORM, true);
+    }
+
+    public void setCreatorTransformEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_CREATOR_TRANSFORM, enabled).apply();
+    }
+
+    public boolean isMirrorVideoEnabled() {
+        return prefs.getBoolean(KEY_MIRROR_VIDEO, false);
+    }
+
+    public void setMirrorVideoEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_MIRROR_VIDEO, enabled).apply();
     }
 }

@@ -1,8 +1,9 @@
 package com.example.screenrecorder;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
+import android.content.IntentSender;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.GestureDetector;
@@ -10,9 +11,15 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.screenrecorder.databinding.ActivityImageViewerBinding;
+
+import java.util.Collections;
 
 public class ImageViewerActivity extends AppCompatActivity {
 
@@ -22,6 +29,16 @@ public class ImageViewerActivity extends AppCompatActivity {
     private ActivityImageViewerBinding binding;
     private Uri imageUri;
     private float scaleFactor = 1.0f;
+
+    private final ActivityResultLauncher<IntentSenderRequest> deletePermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    Toast.makeText(this, R.string.deleted_single_toast, Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(this, R.string.delete_failed_toast, Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -46,6 +63,7 @@ public class ImageViewerActivity extends AppCompatActivity {
 
         binding.toolbar.setNavigationOnClickListener(v -> finish());
         binding.btnShare.setOnClickListener(v -> shareImage());
+        binding.btnDelete.setOnClickListener(v -> confirmDeleteImage());
 
         if (imageUri == null) {
             Toast.makeText(this, "Unable to open image", Toast.LENGTH_SHORT).show();
@@ -91,10 +109,41 @@ public class ImageViewerActivity extends AppCompatActivity {
         if (imageUri == null) {
             return;
         }
-        Intent share = new Intent(Intent.ACTION_SEND);
-        share.setType("image/png");
-        share.putExtra(Intent.EXTRA_STREAM, imageUri);
-        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(share, getString(R.string.share)));
+        MediaFileHelper.shareSingle(this, imageUri, false, getString(R.string.share));
+    }
+
+    private void confirmDeleteImage() {
+        if (imageUri == null) {
+            return;
+        }
+        String title = binding.toolbar.getTitle() != null
+                ? binding.toolbar.getTitle().toString()
+                : getString(R.string.screenshot);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_single_title)
+                .setMessage(getString(R.string.delete_single_msg, title))
+                .setPositiveButton(R.string.delete, (dialog, which) ->
+                        MediaFileHelper.deleteMediaItems(
+                                this,
+                                Collections.singletonList(imageUri),
+                                new MediaFileHelper.DeleteResultCallback() {
+                                    @Override
+                                    public void onDeleted(int deletedCount) {
+                                        Toast.makeText(ImageViewerActivity.this, R.string.deleted_single_toast, Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    }
+
+                                    @Override
+                                    public void onPermissionRequired(IntentSender intentSender) {
+                                        deletePermissionLauncher.launch(new IntentSenderRequest.Builder(intentSender).build());
+                                    }
+
+                                    @Override
+                                    public void onFailed() {
+                                        Toast.makeText(ImageViewerActivity.this, R.string.delete_failed_toast, Toast.LENGTH_SHORT).show();
+                                    }
+                                }))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 }

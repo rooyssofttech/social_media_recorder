@@ -21,6 +21,9 @@ public final class OverlayRecordingBinding implements ViewBinding {
   private final LinearLayout rootView;
 
   @NonNull
+  public final TextView btnOverlayLive;
+
+  @NonNull
   public final ImageButton btnOverlayPause;
 
   @NonNull
@@ -32,10 +35,11 @@ public final class OverlayRecordingBinding implements ViewBinding {
   @NonNull
   public final TextView tvOverlayTimer;
 
-  private OverlayRecordingBinding(@NonNull LinearLayout rootView,
+  private OverlayRecordingBinding(@NonNull LinearLayout rootView, @NonNull TextView btnOverlayLive,
       @NonNull ImageButton btnOverlayPause, @NonNull ImageButton btnOverlayScreenshot,
       @NonNull ImageButton btnOverlayStop, @NonNull TextView tvOverlayTimer) {
     this.rootView = rootView;
+    this.btnOverlayLive = btnOverlayLive;
     this.btnOverlayPause = btnOverlayPause;
     this.btnOverlayScreenshot = btnOverlayScreenshot;
     this.btnOverlayStop = btnOverlayStop;
@@ -69,6 +73,12 @@ public final class OverlayRecordingBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnOverlayLive;
+      TextView btnOverlayLive = ViewBindings.findChildViewById(rootView, id);
+      if (btnOverlayLive == null) {
+        break missingId;
+      }
+
       id = R.id.btnOverlayPause;
       ImageButton btnOverlayPause = ViewBindings.findChildViewById(rootView, id);
       if (btnOverlayPause == null) {
@@ -93,7 +103,7 @@ public final class OverlayRecordingBinding implements ViewBinding {
         break missingId;
       }
 
-      return new OverlayRecordingBinding((LinearLayout) rootView, btnOverlayPause,
+      return new OverlayRecordingBinding((LinearLayout) rootView, btnOverlayLive, btnOverlayPause,
           btnOverlayScreenshot, btnOverlayStop, tvOverlayTimer);
     }
     String missingId = rootView.getResources().getResourceName(id);

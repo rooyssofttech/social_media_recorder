@@ -22,6 +22,9 @@ public final class ActivityImageViewerBinding implements ViewBinding {
   private final ConstraintLayout rootView;
 
   @NonNull
+  public final ImageButton btnDelete;
+
+  @NonNull
   public final ImageButton btnShare;
 
   @NonNull
@@ -31,9 +34,10 @@ public final class ActivityImageViewerBinding implements ViewBinding {
   public final MaterialToolbar toolbar;
 
   private ActivityImageViewerBinding(@NonNull ConstraintLayout rootView,
-      @NonNull ImageButton btnShare, @NonNull ImageView imageView,
+      @NonNull ImageButton btnDelete, @NonNull ImageButton btnShare, @NonNull ImageView imageView,
       @NonNull MaterialToolbar toolbar) {
     this.rootView = rootView;
+    this.btnDelete = btnDelete;
     this.btnShare = btnShare;
     this.imageView = imageView;
     this.toolbar = toolbar;
@@ -66,6 +70,12 @@ public final class ActivityImageViewerBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnDelete;
+      ImageButton btnDelete = ViewBindings.findChildViewById(rootView, id);
+      if (btnDelete == null) {
+        break missingId;
+      }
+
       id = R.id.btnShare;
       ImageButton btnShare = ViewBindings.findChildViewById(rootView, id);
       if (btnShare == null) {
@@ -84,8 +94,8 @@ public final class ActivityImageViewerBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityImageViewerBinding((ConstraintLayout) rootView, btnShare, imageView,
-          toolbar);
+      return new ActivityImageViewerBinding((ConstraintLayout) rootView, btnDelete, btnShare,
+          imageView, toolbar);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

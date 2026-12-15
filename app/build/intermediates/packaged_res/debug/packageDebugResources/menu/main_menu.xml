@@ -3,10 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_open_video"
-        android:icon="@drawable/ic_play"
-        android:title="@string/open_video"
-        app:showAsAction="ifRoom" />
+        android:id="@+id/action_social_accounts"
+        android:title="@string/social_accounts_title"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_settings"

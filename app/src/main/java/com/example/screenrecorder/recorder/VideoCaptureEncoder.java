@@ -184,6 +184,17 @@ public class VideoCaptureEncoder {
         glHandler.postDelayed(this::scheduleNextRenderTick, delayMs);
     }
 
+    public void requestKeyFrame() {
+        if (encoder != null && running) {
+            try {
+                android.os.Bundle params = new android.os.Bundle();
+                params.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
+                encoder.setParameters(params);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     public synchronized void setPaused(boolean pause) {
         if (pause && !paused) {
             paused = true;

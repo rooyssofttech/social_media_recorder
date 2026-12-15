@@ -4,6 +4,14 @@
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\bg_overlay_pill.xml"
     },
     {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_bg_live_pill_off.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\bg_live_pill_off.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_more_vert.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_more_vert.xml"
+    },
+    {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_settings.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_settings.xml"
     },
@@ -12,12 +20,16 @@
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_video.xml"
     },
     {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_record_dot.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_record_dot.xml"
+    },
+    {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\layout_activity_main.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_main.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_record_dot.xml.flat",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_record_dot.xml"
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_delete.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_delete.xml"
     },
     {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_back.xml.flat",
@@ -44,6 +56,10 @@
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_about.xml"
     },
     {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\layout_item_social_account.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\item_social_account.xml"
+    },
+    {
         "merged": "com.example.screenrecorder.app-debug-32:/layout_activity_video_trim.xml.flat",
         "source": "com.example.screenrecorder.app-main-34:/layout/activity_video_trim.xml"
     },
@@ -54,6 +70,22 @@
     {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\xml_file_paths.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\xml\\file_paths.xml"
+    },
+    {
+        "merged": "com.example.screenrecorder.app-debug-32:/layout_layout_text_to_video_tab.xml.flat",
+        "source": "com.example.screenrecorder.app-main-34:/layout/layout_text_to_video_tab.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_bg_live_pill_on.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\bg_live_pill_on.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\layout_activity_social_accounts.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_social_accounts.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_volume_up.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_volume_up.xml"
     },
     {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_pause.xml.flat",
@@ -96,8 +128,16 @@
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_splash.xml"
     },
     {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\layout_activity_image_text_to_video.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_image_text_to_video.xml"
+    },
+    {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_launcher_background.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_launcher_background.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\layout_dialog_connect_social.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\dialog_connect_social.xml"
     },
     {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_info.xml.flat",
@@ -124,6 +164,10 @@
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\scrollbar_thumb.xml"
     },
     {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_close.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_close.xml"
+    },
+    {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_scrollbar_track.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\scrollbar_track.xml"
     },
@@ -134,5 +178,13 @@
     {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_screenshot.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_screenshot.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\layout_layout_text_to_video_tab.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\layout_text_to_video_tab.xml"
+    },
+    {
+        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_select_all.xml.flat",
+        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_select_all.xml"
     }
 ]

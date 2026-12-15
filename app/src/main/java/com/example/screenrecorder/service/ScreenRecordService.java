@@ -32,17 +32,23 @@ import androidx.core.app.NotificationCompat;
 
 import com.example.screenrecorder.MainActivity;
 import com.example.screenrecorder.R;
+import com.example.screenrecorder.SocialAccountsActivity;
 import com.example.screenrecorder.recorder.AudioCaptureEncoder;
 import com.example.screenrecorder.recorder.MediaMuxerWrapper;
+import com.example.screenrecorder.recorder.RtmpLiveStreamer;
 import com.example.screenrecorder.recorder.VideoCaptureEncoder;
 import com.example.screenrecorder.settings.WatermarkSettings;
+import com.example.screenrecorder.social.SocialAccount;
+import com.example.screenrecorder.social.SocialAccountManager;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -59,19 +65,23 @@ public class ScreenRecordService extends Service {
     public static final String ACTION_STOP = "com.example.screenrecorder.ACTION_STOP";
     public static final String ACTION_PAUSE_RESUME = "com.example.screenrecorder.ACTION_PAUSE_RESUME";
     public static final String ACTION_SCREENSHOT = "com.example.screenrecorder.ACTION_SCREENSHOT";
+    public static final String ACTION_TOGGLE_LIVE = "com.example.screenrecorder.ACTION_TOGGLE_LIVE";
     public static final String ACTION_STATE_CHANGED = "com.example.screenrecorder.ACTION_STATE_CHANGED";
     public static final String EXTRA_RESULT_CODE = "extra_result_code";
     public static final String EXTRA_RESULT_DATA = "extra_result_data";
     public static final String EXTRA_IS_RECORDING = "extra_is_recording";
     public static final String EXTRA_IS_PAUSED = "extra_is_paused";
+    public static final String EXTRA_IS_LIVE = "extra_is_live";
 
     private static volatile boolean isRecording = false;
     private static volatile boolean isPaused = false;
+    private static volatile boolean isLive = false;
 
     private MediaProjection mediaProjection;
     private MediaMuxerWrapper muxerWrapper;
     private VideoCaptureEncoder videoEncoder;
     private AudioCaptureEncoder audioEncoder;
+    private final List<RtmpLiveStreamer> activeLiveStreamers = new ArrayList<>();
     private FloatingOverlayManager overlayManager;
     private File tempOutputFile;
 
@@ -85,11 +95,20 @@ public class ScreenRecordService extends Service {
         return isPaused;
     }
 
+    public static boolean isLive() {
+        return isLive;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
         createNotificationChannel();
         overlayManager = new FloatingOverlayManager(this, new FloatingOverlayManager.OverlayActionListener() {
+            @Override
+            public void onLiveClicked() {
+                toggleLiveStream();
+            }
+
             @Override
             public void onScreenshotClicked() {
                 takeScreenshotDuringRecording();
@@ -123,6 +142,10 @@ public class ScreenRecordService extends Service {
         }
         if (ACTION_SCREENSHOT.equals(action) && isRecording) {
             takeScreenshotDuringRecording();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_TOGGLE_LIVE.equals(action) && isRecording) {
+            toggleLiveStream();
             return START_NOT_STICKY;
         }
         if (ACTION_START.equals(action) && !isRecording) {
@@ -199,7 +222,8 @@ public class ScreenRecordService extends Service {
             videoEncoder.start();
 
             if (hasAudio) {
-                audioEncoder = new AudioCaptureEncoder(audioMode, mediaProjection, muxerWrapper, startTimeNs);
+                audioEncoder = new AudioCaptureEncoder(
+                        audioMode, mediaProjection, muxerWrapper, startTimeNs, settings.isCreatorTransformEnabled());
                 audioEncoder.start();
             }
 
@@ -325,6 +349,7 @@ public class ScreenRecordService extends Service {
         }
         isRecording = false;
         isPaused = false;
+        stopLiveStreamInternal();
         mainHandler.post(() -> {
             if (overlayManager != null) {
                 overlayManager.hide();
@@ -407,11 +432,145 @@ public class ScreenRecordService extends Service {
         }
     }
 
+    private void toggleLiveStream() {
+        if (!isRecording || muxerWrapper == null) {
+            return;
+        }
+        if (isLive && !activeLiveStreamers.isEmpty()) {
+            stopLiveStreamInternal();
+            mainHandler.post(() -> {
+                if (overlayManager != null) {
+                    overlayManager.setLiveState(false);
+                }
+                Toast.makeText(getApplicationContext(), R.string.live_stopped_toast, Toast.LENGTH_SHORT).show();
+                broadcastState(isRecording);
+            });
+            return;
+        }
+
+        SocialAccountManager accountManager = new SocialAccountManager(this);
+        List<SocialAccount> targets = accountManager.getLiveStreamAccounts();
+        if (targets.isEmpty()) {
+            mainHandler.post(() -> {
+                Toast.makeText(
+                        getApplicationContext(),
+                        accountManager.getAccountCount() > 0
+                                ? R.string.add_stream_key_for_live
+                                : R.string.connect_social_account_first,
+                        Toast.LENGTH_LONG
+                ).show();
+                Intent intent = new Intent(this, SocialAccountsActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            });
+            return;
+        }
+
+        synchronized (activeLiveStreamers) {
+            activeLiveStreamers.clear();
+        }
+        for (SocialAccount target : targets) {
+            final RtmpLiveStreamer[] holder = new RtmpLiveStreamer[1];
+            RtmpLiveStreamer streamer = new RtmpLiveStreamer(target, new RtmpLiveStreamer.LiveStreamListener() {
+                @Override
+                public void onConnecting(SocialAccount account) {
+                    mainHandler.post(() -> Toast.makeText(
+                            getApplicationContext(),
+                            getString(R.string.live_connecting_fmt, account.platform.displayName, account.accountName),
+                            Toast.LENGTH_SHORT
+                    ).show());
+                }
+
+                @Override
+                public void onLiveStarted(SocialAccount account) {
+                    isLive = true;
+                    if (videoEncoder != null) {
+                        videoEncoder.requestKeyFrame();
+                    }
+                    mainHandler.post(() -> {
+                        if (overlayManager != null) {
+                            overlayManager.setLiveState(true);
+                        }
+                        Toast.makeText(
+                                getApplicationContext(),
+                                getString(R.string.live_started_fmt, account.platform.displayName, account.accountName),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        broadcastState(isRecording);
+                    });
+                }
+
+                @Override
+                public void onLiveStopped() {
+                    if (muxerWrapper != null && holder[0] != null) {
+                        muxerWrapper.removeLiveStreamer(holder[0]);
+                    }
+                    synchronized (activeLiveStreamers) {
+                        activeLiveStreamers.remove(holder[0]);
+                        if (activeLiveStreamers.isEmpty()) {
+                            isLive = false;
+                        }
+                    }
+                    mainHandler.post(() -> {
+                        if (!isLive && overlayManager != null) {
+                            overlayManager.setLiveState(false);
+                        }
+                        broadcastState(isRecording);
+                    });
+                }
+
+                @Override
+                public void onLiveError(String message) {
+                    if (muxerWrapper != null && holder[0] != null) {
+                        muxerWrapper.removeLiveStreamer(holder[0]);
+                    }
+                    synchronized (activeLiveStreamers) {
+                        activeLiveStreamers.remove(holder[0]);
+                        if (activeLiveStreamers.isEmpty()) {
+                            isLive = false;
+                        }
+                    }
+                    mainHandler.post(() -> {
+                        if (!isLive && overlayManager != null) {
+                            overlayManager.setLiveState(false);
+                        }
+                        Toast.makeText(
+                                getApplicationContext(),
+                                target.platform.displayName + ": " + getString(R.string.live_error_fmt, message),
+                                Toast.LENGTH_LONG
+                        ).show();
+                        broadcastState(isRecording);
+                    });
+                }
+            });
+            holder[0] = streamer;
+            synchronized (activeLiveStreamers) {
+                activeLiveStreamers.add(streamer);
+            }
+            muxerWrapper.addLiveStreamer(streamer);
+            streamer.start();
+        }
+    }
+
+    private void stopLiveStreamInternal() {
+        isLive = false;
+        if (muxerWrapper != null) {
+            muxerWrapper.clearLiveStreamers();
+        }
+        synchronized (activeLiveStreamers) {
+            for (RtmpLiveStreamer streamer : activeLiveStreamers) {
+                streamer.stop();
+            }
+            activeLiveStreamers.clear();
+        }
+    }
+
     private void broadcastState(boolean recording) {
         Intent intent = new Intent(ACTION_STATE_CHANGED);
         intent.setPackage(getPackageName());
         intent.putExtra(EXTRA_IS_RECORDING, recording);
         intent.putExtra(EXTRA_IS_PAUSED, isPaused);
+        intent.putExtra(EXTRA_IS_LIVE, isLive);
         sendBroadcast(intent);
     }
 

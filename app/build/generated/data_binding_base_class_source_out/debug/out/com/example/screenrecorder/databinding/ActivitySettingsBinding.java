@@ -18,6 +18,7 @@ import com.example.screenrecorder.R;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.material.textfield.TextInputEditText;
 import java.lang.NullPointerException;
 import java.lang.Override;
@@ -85,6 +86,12 @@ public final class ActivitySettingsBinding implements ViewBinding {
   public final Spinner spinnerPosition;
 
   @NonNull
+  public final SwitchMaterial switchCreatorTransform;
+
+  @NonNull
+  public final SwitchMaterial switchMirrorVideo;
+
+  @NonNull
   public final MaterialSwitch switchWatermark;
 
   @NonNull
@@ -106,6 +113,7 @@ public final class ActivitySettingsBinding implements ViewBinding {
       @NonNull RadioGroup rgAudioMode, @NonNull RadioGroup rgColor, @NonNull RadioGroup rgQuality,
       @NonNull SeekBar seekOpacity, @NonNull SeekBar seekSize,
       @NonNull MaterialToolbar settingsToolbar, @NonNull Spinner spinnerPosition,
+      @NonNull SwitchMaterial switchCreatorTransform, @NonNull SwitchMaterial switchMirrorVideo,
       @NonNull MaterialSwitch switchWatermark, @NonNull TextView tvOpacityLabel,
       @NonNull TextView tvSizeLabel, @NonNull TextView tvWatermarkPreview) {
     this.rootView = rootView;
@@ -128,6 +136,8 @@ public final class ActivitySettingsBinding implements ViewBinding {
     this.seekSize = seekSize;
     this.settingsToolbar = settingsToolbar;
     this.spinnerPosition = spinnerPosition;
+    this.switchCreatorTransform = switchCreatorTransform;
+    this.switchMirrorVideo = switchMirrorVideo;
     this.switchWatermark = switchWatermark;
     this.tvOpacityLabel = tvOpacityLabel;
     this.tvSizeLabel = tvSizeLabel;
@@ -275,6 +285,18 @@ public final class ActivitySettingsBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.switchCreatorTransform;
+      SwitchMaterial switchCreatorTransform = ViewBindings.findChildViewById(rootView, id);
+      if (switchCreatorTransform == null) {
+        break missingId;
+      }
+
+      id = R.id.switchMirrorVideo;
+      SwitchMaterial switchMirrorVideo = ViewBindings.findChildViewById(rootView, id);
+      if (switchMirrorVideo == null) {
+        break missingId;
+      }
+
       id = R.id.switchWatermark;
       MaterialSwitch switchWatermark = ViewBindings.findChildViewById(rootView, id);
       if (switchWatermark == null) {
@@ -302,8 +324,8 @@ public final class ActivitySettingsBinding implements ViewBinding {
       return new ActivitySettingsBinding((LinearLayout) rootView, btnSaveSettings, etWatermarkText,
           rbAudioInternal, rbAudioInternalMic, rbAudioMic, rbAudioNone, rbColorCyan, rbColorRed,
           rbColorWhite, rbColorYellow, rbQuality1080, rbQuality720, rgAudioMode, rgColor, rgQuality,
-          seekOpacity, seekSize, settingsToolbar, spinnerPosition, switchWatermark, tvOpacityLabel,
-          tvSizeLabel, tvWatermarkPreview);
+          seekOpacity, seekSize, settingsToolbar, spinnerPosition, switchCreatorTransform,
+          switchMirrorVideo, switchWatermark, tvOpacityLabel, tvSizeLabel, tvWatermarkPreview);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

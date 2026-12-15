@@ -3,6 +3,7 @@ package com.example.screenrecorder;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
@@ -15,6 +16,8 @@ import android.view.View;
 import android.widget.SeekBar;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.screenrecorder.databinding.ActivityVideoTrimBinding;
@@ -48,6 +51,23 @@ public class VideoTrimActivity extends AppCompatActivity {
     private long totalDurationMs = 0;
     private long startTrimMs = 0;
     private long endTrimMs = 0;
+    private float playbackSpeed = 1.15f;
+    private Uri overlayAudioUri;
+    private android.media.MediaPlayer previewMediaPlayer;
+
+    private final ActivityResultLauncher<String[]> pickOverlayAudioLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    try {
+                        getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } catch (Exception ignored) {
+                    }
+                    overlayAudioUri = uri;
+                    String label = uri.getLastPathSegment() != null ? uri.getLastPathSegment() : "Audio selected";
+                    binding.tvOverlayAudioName.setText("Added: " + label);
+                    binding.btnClearOverlayAudio.setVisibility(View.VISIBLE);
+                }
+            });
 
     private final Handler progressHandler = new Handler(Looper.getMainLooper());
     private boolean isUserSeeking = false;
@@ -101,6 +121,18 @@ public class VideoTrimActivity extends AppCompatActivity {
         setupCropOnceFields();
         setupPlayer();
         setupControls();
+        setupSpeedControls();
+        setupOverlayAudioControls();
+    }
+
+    private void setupOverlayAudioControls() {
+        binding.btnAddOverlayAudio.setOnClickListener(v ->
+                pickOverlayAudioLauncher.launch(new String[]{"audio/*"}));
+        binding.btnClearOverlayAudio.setOnClickListener(v -> {
+            overlayAudioUri = null;
+            binding.tvOverlayAudioName.setText("No extra audio selected");
+            binding.btnClearOverlayAudio.setVisibility(View.GONE);
+        });
     }
 
     private void setupToolbar() {
@@ -185,6 +217,8 @@ public class VideoTrimActivity extends AppCompatActivity {
     private void setupPlayer() {
         binding.videoView.setVideoURI(videoUri);
         binding.videoView.setOnPreparedListener(mp -> {
+            previewMediaPlayer = mp;
+            applyPreviewSpeed();
             totalDurationMs = binding.videoView.getDuration();
             if (endTrimMs == 0) {
                 endTrimMs = totalDurationMs;
@@ -320,10 +354,11 @@ public class VideoTrimActivity extends AppCompatActivity {
         }
 
         String dimNote = isCropped ? ("\n" + binding.tvCropDimensions.getText()) : "";
+        String speedNote = "\nPlayback Speed: " + String.format(Locale.US, "%.2fx", playbackSpeed);
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Export Video")
                 .setMessage("Export selected clip (" + formatDuration(startTrimMs)
-                        + " - " + formatDuration(endTrimMs) + ")?" + dimNote)
+                        + " - " + formatDuration(endTrimMs) + ")?" + dimNote + speedNote)
                 .setPositiveButton("Export", (dialog, which) -> startExport(cL, cT, cR, cB))
                 .setNegativeButton("Cancel", null)
                 .show();
@@ -343,8 +378,12 @@ public class VideoTrimActivity extends AppCompatActivity {
         }
         File tempOut = new File(cacheDir, "ScreenCrop_" + timestamp + ".mp4");
 
+        float origVol = binding.cbMuteOriginalAudio.isChecked() ? 0.0f : 0.65f;
+        float extraVol = binding.sbOverlayAudioVol.getProgress() / 100.0f;
+
         VideoTrimHelper.trimAndCropVideo(this, videoUri, tempOut, startTrimMs, endTrimMs,
-                cropLeft, cropTop, cropRight, cropBottom,
+                cropLeft, cropTop, cropRight, cropBottom, playbackSpeed,
+                overlayAudioUri, origVol, extraVol,
                 new VideoTrimHelper.TrimCallback() {
                     @Override
                     public void onProgress(int percent) {
@@ -412,6 +451,42 @@ public class VideoTrimActivity extends AppCompatActivity {
             return true;
         } catch (IOException e) {
             return false;
+        }
+    }
+
+    private void setupSpeedControls() {
+        binding.btnSpeed1x.setOnClickListener(v -> setPlaybackSpeed(1.0f));
+        binding.btnSpeed115x.setOnClickListener(v -> setPlaybackSpeed(1.15f));
+        binding.btnSpeed125x.setOnClickListener(v -> setPlaybackSpeed(1.25f));
+        binding.btnSpeed15x.setOnClickListener(v -> setPlaybackSpeed(1.5f));
+        binding.btnSpeed2x.setOnClickListener(v -> setPlaybackSpeed(2.0f));
+        setPlaybackSpeed(1.15f);
+    }
+
+    private void setPlaybackSpeed(float speed) {
+        this.playbackSpeed = speed;
+        binding.tvSpeedLabel.setText(String.format(Locale.US, "Speed: %.2fx", speed));
+        applyPreviewSpeed();
+        highlightSpeedButton(binding.btnSpeed1x, Math.abs(speed - 1.0f) < 0.01f);
+        highlightSpeedButton(binding.btnSpeed115x, Math.abs(speed - 1.15f) < 0.01f);
+        highlightSpeedButton(binding.btnSpeed125x, Math.abs(speed - 1.25f) < 0.01f);
+        highlightSpeedButton(binding.btnSpeed15x, Math.abs(speed - 1.5f) < 0.01f);
+        highlightSpeedButton(binding.btnSpeed2x, Math.abs(speed - 2.0f) < 0.01f);
+    }
+
+    private void highlightSpeedButton(com.google.android.material.button.MaterialButton btn, boolean active) {
+        btn.setBackgroundColor(active ? 0xFF3B50DF : 0x00000000);
+        btn.setTextColor(0xFFFFFFFF);
+    }
+
+    private void applyPreviewSpeed() {
+        if (previewMediaPlayer != null) {
+            try {
+                android.media.PlaybackParams params = previewMediaPlayer.getPlaybackParams();
+                params.setSpeed(playbackSpeed);
+                previewMediaPlayer.setPlaybackParams(params);
+            } catch (Exception ignored) {
+            }
         }
     }
 

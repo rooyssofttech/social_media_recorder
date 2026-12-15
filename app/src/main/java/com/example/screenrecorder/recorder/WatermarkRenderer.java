@@ -39,8 +39,17 @@ public class WatermarkRenderer {
             "precision mediump float;\n" +
             "varying vec2 vTextureCoord;\n" +
             "uniform samplerExternalOES sTexture;\n" +
+            "uniform float uTransformEnabled;\n" +
             "void main() {\n" +
-            "    gl_FragColor = texture2D(sTexture, vTextureCoord);\n" +
+            "    vec4 c = texture2D(sTexture, vTextureCoord);\n" +
+            "    if (uTransformEnabled > 0.5) {\n" +
+            "        // Subtle color/contrast/warmth transform\n" +
+            "        vec3 rgb = (c.rgb - 0.5) * 1.06 + 0.5;\n" +
+            "        rgb.r = min(1.0, rgb.r * 1.03);\n" +
+            "        rgb.b = rgb.b * 0.97;\n" +
+            "        c = vec4(clamp(rgb, 0.0, 1.0), c.a);\n" +
+            "    }\n" +
+            "    gl_FragColor = c;\n" +
             "}\n";
 
     private static final String WATERMARK_VERTEX_SHADER =
@@ -93,7 +102,9 @@ public class WatermarkRenderer {
     private int oesTexCoordHandle;
     private int oesMvpHandle;
     private int oesTexMatrixHandle;
+    private int oesTransformHandle;
     private int oesTextureId;
+    private boolean creatorTransformEnabled = false;
 
     private int wmProgram;
     private int wmPositionHandle;
@@ -116,6 +127,14 @@ public class WatermarkRenderer {
         oesTexCoordHandle = GLES20.glGetAttribLocation(oesProgram, "aTextureCoord");
         oesMvpHandle = GLES20.glGetUniformLocation(oesProgram, "uMVPMatrix");
         oesTexMatrixHandle = GLES20.glGetUniformLocation(oesProgram, "uTexMatrix");
+        oesTransformHandle = GLES20.glGetUniformLocation(oesProgram, "uTransformEnabled");
+
+        creatorTransformEnabled = settings.isCreatorTransformEnabled();
+        boolean mirror = settings.isMirrorVideoEnabled();
+        Matrix.setIdentityM(mvpMatrix, 0);
+        float scaleX = (creatorTransformEnabled ? 1.04f : 1.0f) * (mirror ? -1.0f : 1.0f);
+        float scaleY = creatorTransformEnabled ? 1.04f : 1.0f;
+        Matrix.scaleM(mvpMatrix, 0, scaleX, scaleY, 1.0f);
 
         int[] textures = new int[1];
         GLES20.glGenTextures(1, textures, 0);
@@ -264,6 +283,7 @@ public class WatermarkRenderer {
 
         GLES20.glUniformMatrix4fv(oesMvpHandle, 1, false, mvpMatrix, 0);
         GLES20.glUniformMatrix4fv(oesTexMatrixHandle, 1, false, texMatrix, 0);
+        GLES20.glUniform1f(oesTransformHandle, creatorTransformEnabled ? 1.0f : 0.0f);
 
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
 
