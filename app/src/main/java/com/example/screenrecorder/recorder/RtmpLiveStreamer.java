@@ -69,6 +69,8 @@ public class RtmpLiveStreamer {
     private MediaFormat audioFormat;
     private boolean videoConfigSent = false;
     private boolean audioConfigSent = false;
+    private boolean metaDataSent = false;
+    private int publishedStreamId = 1;
     private long baseTimestampUs = -1L;
 
     public RtmpLiveStreamer(SocialAccount account, LiveStreamListener listener) {
@@ -141,6 +143,10 @@ public class RtmpLiveStreamer {
 
             OutputStream out = socket.getOutputStream();
             while (running) {
+                if (!metaDataSent && videoFormat != null) {
+                    sendMetaData(out, videoFormat, audioFormat);
+                    metaDataSent = true;
+                }
                 if (!videoConfigSent && videoFormat != null) {
                     sendVideoSequenceHeader(out, videoFormat);
                     videoConfigSent = true;
@@ -216,44 +222,149 @@ public class RtmpLiveStreamer {
 
         performHandshake(in, out);
 
-        // Set chunk size
+        // Set chunk size (4096)
         ByteArrayOutputStream cs = new ByteArrayOutputStream();
         DataOutputStream csd = new DataOutputStream(cs);
         csd.writeInt(CHUNK_SIZE);
         sendRtmpPacket(out, 2, 0, 0x01, 0, cs.toByteArray());
 
-        // connect
+        // connect (FMLE-compatible properties required by Facebook & YouTube RTMP ingests)
         String tcUrl = scheme + "://" + host + ((port != 1935 && port != 443) ? ":" + port : "") + "/" + app;
         ByteArrayOutputStream connectBody = new ByteArrayOutputStream();
         writeAmfString(connectBody, "connect");
         writeAmfNumber(connectBody, 1.0);
         connectBody.write(0x03); // Object
         writeAmfObjectProperty(connectBody, "app", app);
+        writeAmfObjectProperty(connectBody, "flashVer", "FMLE/3.0 (compatible; FMSc/1.0)");
         writeAmfObjectProperty(connectBody, "tcUrl", tcUrl);
-        writeAmfObjectProperty(connectBody, "type", "nonprivate");
+        writeAmfObjectBoolean(connectBody, "fpad", false);
+        writeAmfObjectNumber(connectBody, "capabilities", 15.0);
+        writeAmfObjectNumber(connectBody, "audioCodecs", 3575.0);
+        writeAmfObjectNumber(connectBody, "videoCodecs", 252.0);
+        writeAmfObjectNumber(connectBody, "videoFunction", 1.0);
+        writeAmfObjectNumber(connectBody, "objectEncoding", 0.0);
         writeAmfObjectEnd(connectBody);
         sendRtmpPacket(out, 3, 0, 0x14, 0, connectBody.toByteArray());
 
-        // Brief wait for server connect response
-        drainAvailable(in, 400);
+        byte[] connectResp = readAvailableBytes(in, 800);
+        String connectRespStr = new String(connectResp, StandardCharsets.ISO_8859_1);
+        if (connectRespStr.contains("NetConnection.Connect.Rejected")
+                || connectRespStr.contains("NetConnection.Connect.Failed")) {
+            throw new IOException("Server rejected RTMP connection");
+        }
+
+        // Window Acknowledgement Size (2,500,000)
+        ByteArrayOutputStream was = new ByteArrayOutputStream();
+        DataOutputStream wasd = new DataOutputStream(was);
+        wasd.writeInt(2_500_000);
+        sendRtmpPacket(out, 2, 0, 0x05, 0, was.toByteArray());
+
+        // releaseStream
+        ByteArrayOutputStream relBody = new ByteArrayOutputStream();
+        writeAmfString(relBody, "releaseStream");
+        writeAmfNumber(relBody, 2.0);
+        relBody.write(0x05);
+        writeAmfString(relBody, streamKey);
+        sendRtmpPacket(out, 3, 0, 0x14, 0, relBody.toByteArray());
+
+        // FCPublish
+        ByteArrayOutputStream fcpBody = new ByteArrayOutputStream();
+        writeAmfString(fcpBody, "FCPublish");
+        writeAmfNumber(fcpBody, 3.0);
+        fcpBody.write(0x05);
+        writeAmfString(fcpBody, streamKey);
+        sendRtmpPacket(out, 3, 0, 0x14, 0, fcpBody.toByteArray());
 
         // createStream
         ByteArrayOutputStream createBody = new ByteArrayOutputStream();
         writeAmfString(createBody, "createStream");
-        writeAmfNumber(createBody, 2.0);
+        writeAmfNumber(createBody, 4.0);
         createBody.write(0x05); // Null
         sendRtmpPacket(out, 3, 0, 0x14, 0, createBody.toByteArray());
-        drainAvailable(in, 300);
+        byte[] createResp = readAvailableBytes(in, 600);
+        publishedStreamId = parseStreamIdFromResult(createResp, 1);
 
         // publish
         ByteArrayOutputStream pubBody = new ByteArrayOutputStream();
         writeAmfString(pubBody, "publish");
-        writeAmfNumber(pubBody, 3.0);
+        writeAmfNumber(pubBody, 5.0);
         pubBody.write(0x05); // Null
         writeAmfString(pubBody, streamKey);
         writeAmfString(pubBody, "live");
-        sendRtmpPacket(out, 8, 0, 0x14, 1, pubBody.toByteArray());
-        drainAvailable(in, 300);
+        sendRtmpPacket(out, 8, 0, 0x14, publishedStreamId, pubBody.toByteArray());
+
+        byte[] pubResp = readAvailableBytes(in, 800);
+        String pubRespStr = new String(pubResp, StandardCharsets.ISO_8859_1);
+        if (pubRespStr.contains("NetStream.Publish.BadName")
+                || pubRespStr.contains("NetStream.Publish.Rejected")
+                || pubRespStr.contains("NetStream.Failed")) {
+            throw new IOException("Invalid stream key or publish rejected");
+        }
+    }
+
+    private byte[] readAvailableBytes(InputStream in, long waitMs) {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try {
+            long deadline = System.currentTimeMillis() + waitMs;
+            byte[] buf = new byte[4096];
+            while (System.currentTimeMillis() < deadline) {
+                if (in.available() > 0) {
+                    int r = in.read(buf, 0, Math.min(buf.length, in.available()));
+                    if (r > 0) {
+                        bos.write(buf, 0, r);
+                        // Give server 80ms more for any trailing chunk
+                        Thread.sleep(80);
+                        continue;
+                    }
+                }
+                if (bos.size() > 0) {
+                    break;
+                }
+                Thread.sleep(40);
+            }
+        } catch (Exception ignored) {
+        }
+        return bos.toByteArray();
+    }
+
+    private static int parseStreamIdFromResult(byte[] resp, int fallback) {
+        // Look for AMF0 "_result", txId=4.0 (0x40 0x10 0x00...), Null (0x05), Number (0x00 + 8-byte double)
+        for (int i = 0; i + 10 < resp.length; i++) {
+            if (resp[i] == 0x05 && resp[i + 1] == 0x00) {
+                long bits = 0;
+                for (int b = 0; b < 8; b++) {
+                    bits = (bits << 8) | (resp[i + 2 + b] & 0xFFL);
+                }
+                double val = Double.longBitsToDouble(bits);
+                if (val >= 1.0 && val <= 100.0 && val == Math.floor(val)) {
+                    return (int) val;
+                }
+            }
+        }
+        return fallback;
+    }
+
+    private void sendMetaData(OutputStream out, MediaFormat vFmt, MediaFormat aFmt) throws IOException {
+        int width = vFmt.containsKey(MediaFormat.KEY_WIDTH) ? vFmt.getInteger(MediaFormat.KEY_WIDTH) : 1280;
+        int height = vFmt.containsKey(MediaFormat.KEY_HEIGHT) ? vFmt.getInteger(MediaFormat.KEY_HEIGHT) : 720;
+        int fps = vFmt.containsKey(MediaFormat.KEY_FRAME_RATE) ? vFmt.getInteger(MediaFormat.KEY_FRAME_RATE) : 30;
+        int sampleRate = (aFmt != null && aFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE))
+                ? aFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 44100;
+
+        ByteArrayOutputStream meta = new ByteArrayOutputStream();
+        writeAmfString(meta, "@setDataFrame");
+        writeAmfString(meta, "onMetaData");
+        meta.write(0x08); // ECMAArray
+        meta.write(0); meta.write(0); meta.write(0); meta.write(7);
+        writeAmfObjectNumber(meta, "width", width);
+        writeAmfObjectNumber(meta, "height", height);
+        writeAmfObjectNumber(meta, "framerate", fps);
+        writeAmfObjectNumber(meta, "videocodecid", 7.0);
+        writeAmfObjectNumber(meta, "audiocodecid", 10.0);
+        writeAmfObjectNumber(meta, "audiosamplerate", sampleRate);
+        writeAmfObjectBoolean(meta, "stereo", true);
+        writeAmfObjectEnd(meta);
+        sendRtmpPacket(out, 4, 0, 0x12, publishedStreamId, meta.toByteArray());
     }
 
     private void performHandshake(InputStream in, OutputStream out) throws IOException {
@@ -334,7 +445,7 @@ public class RtmpLiveStreamer {
             avcc.write(0x00);
         }
 
-        sendRtmpPacket(out, 4, 0, 0x09, 1, avcc.toByteArray());
+        sendRtmpPacket(out, 4, 0, 0x09, publishedStreamId, avcc.toByteArray());
     }
 
     private void sendAudioSequenceHeader(OutputStream out, MediaFormat format) throws IOException {
@@ -348,7 +459,7 @@ public class RtmpLiveStreamer {
         aac.write(0xAF);
         aac.write(0x00); // AACPacketType = 0 (AudioSpecificConfig)
         aac.write(asc);
-        sendRtmpPacket(out, 4, 0, 0x08, 1, aac.toByteArray());
+        sendRtmpPacket(out, 4, 0, 0x08, publishedStreamId, aac.toByteArray());
     }
 
     private void sendVideoFrame(OutputStream out, FramePacket pkt) throws IOException {
@@ -370,7 +481,7 @@ public class RtmpLiveStreamer {
             tag.write(len & 0xFF);
             tag.write(nalu);
         }
-        sendRtmpPacket(out, 4, (int) pkt.timestampMs, 0x09, 1, tag.toByteArray());
+        sendRtmpPacket(out, 4, (int) pkt.timestampMs, 0x09, publishedStreamId, tag.toByteArray());
     }
 
     private void sendAudioFrame(OutputStream out, FramePacket pkt) throws IOException {
@@ -378,7 +489,7 @@ public class RtmpLiveStreamer {
         tag.write(0xAF);
         tag.write(0x01); // Raw AAC
         tag.write(pkt.data);
-        sendRtmpPacket(out, 4, (int) pkt.timestampMs, 0x08, 1, tag.toByteArray());
+        sendRtmpPacket(out, 4, (int) pkt.timestampMs, 0x08, publishedStreamId, tag.toByteArray());
     }
 
     private void sendRtmpPacket(OutputStream out, int chunkStreamId, int timestampMs,
@@ -493,6 +604,23 @@ public class RtmpLiveStreamer {
         out.write(kb.length & 0xFF);
         out.write(kb);
         writeAmfString(out, val);
+    }
+
+    private static void writeAmfObjectNumber(ByteArrayOutputStream out, String key, double val) throws IOException {
+        byte[] kb = key.getBytes(StandardCharsets.UTF_8);
+        out.write((kb.length >> 8) & 0xFF);
+        out.write(kb.length & 0xFF);
+        out.write(kb);
+        writeAmfNumber(out, val);
+    }
+
+    private static void writeAmfObjectBoolean(ByteArrayOutputStream out, String key, boolean val) throws IOException {
+        byte[] kb = key.getBytes(StandardCharsets.UTF_8);
+        out.write((kb.length >> 8) & 0xFF);
+        out.write(kb.length & 0xFF);
+        out.write(kb);
+        out.write(0x01);
+        out.write(val ? 1 : 0);
     }
 
     private static void writeAmfObjectEnd(ByteArrayOutputStream out) {

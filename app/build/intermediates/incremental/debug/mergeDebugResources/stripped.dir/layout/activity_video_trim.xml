@@ -521,8 +521,8 @@
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="No extra audio selected"
-                        android:textColor="#A0A0B0"
+                        android:text="Default: Ambient Studio Loop (Always Active)"
+                        android:textColor="#4FC3F7"
                         android:textSize="11sp" />
 
                     <CheckBox

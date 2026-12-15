@@ -17,8 +17,18 @@ import android.opengl.EGLExt;
 import android.opengl.EGLSurface;
 import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
+import android.opengl.GLUtils;
 import android.opengl.Matrix;
 import android.view.Surface;
+
+import com.example.screenrecorder.settings.WatermarkSettings;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -66,6 +76,23 @@ public class VideoTrimHelper {
             "    gl_FragColor = texture2D(sTexture, vTexCoord);\n" +
             "}\n";
 
+    private static final String WM_VERTEX_SHADER =
+            "attribute vec4 aPosition;\n" +
+            "attribute vec2 aTexCoord;\n" +
+            "varying vec2 vTexCoord;\n" +
+            "void main() {\n" +
+            "    gl_Position = aPosition;\n" +
+            "    vTexCoord = aTexCoord;\n" +
+            "}\n";
+
+    private static final String WM_FRAGMENT_SHADER =
+            "precision mediump float;\n" +
+            "varying vec2 vTexCoord;\n" +
+            "uniform sampler2D uWmTexture;\n" +
+            "void main() {\n" +
+            "    gl_FragColor = texture2D(uWmTexture, vTexCoord);\n" +
+            "}\n";
+
     private static final float[] QUAD_COORDS = {
             -1f, -1f,
              1f, -1f,
@@ -109,6 +136,21 @@ public class VideoTrimHelper {
                                           float originalAudioVol,
                                           float extraAudioVol,
                                           TrimCallback callback) {
+        trimAndCropVideo(context, srcUri, destFile, startMs, endMs,
+                cropLeft, cropTop, cropRight, cropBottom, playbackSpeed,
+                extraAudioUri, true, originalAudioVol, extraAudioVol, callback);
+    }
+
+    public static void trimAndCropVideo(Context context, Uri srcUri, File destFile,
+                                          long startMs, long endMs,
+                                          float cropLeft, float cropTop,
+                                          float cropRight, float cropBottom,
+                                          float playbackSpeed,
+                                          Uri extraAudioUri,
+                                          boolean useDefaultAudio,
+                                          float originalAudioVol,
+                                          float extraAudioVol,
+                                          TrimCallback callback) {
         final float speed = Math.max(0.5f, Math.min(3.0f, playbackSpeed <= 0f ? 1.0f : playbackSpeed));
         new Thread(() -> {
             try {
@@ -125,7 +167,7 @@ public class VideoTrimHelper {
                 boolean needsSpatialCrop = dispW > 0 && dispH > 0
                         && (cropLeft > 0.01f || cropTop > 0.01f || cropRight < 0.99f || cropBottom < 0.99f);
                 boolean needsSpeedChange = Math.abs(speed - 1.0f) > 0.01f;
-                boolean needsAudioMix = (extraAudioUri != null);
+                boolean needsAudioMix = (extraAudioUri != null || useDefaultAudio);
 
                 if (!needsSpatialCrop && !needsSpeedChange && !needsAudioMix) {
                     fastTrimOnly(context, srcUri, destFile, startMs, endMs, rotation, callback);
@@ -134,7 +176,7 @@ public class VideoTrimHelper {
                     int outH = align16(Math.round((cropBottom - cropTop) * dispH));
                     transcodeWithSpatialCrop(context, srcUri, destFile, startMs, endMs,
                             cropLeft, cropTop, cropRight, cropBottom, outW, outH, speed,
-                            extraAudioUri, originalAudioVol, extraAudioVol, callback);
+                            extraAudioUri, useDefaultAudio, originalAudioVol, extraAudioVol, callback);
                 }
             } catch (Exception e) {
                 if (destFile.exists()) {
@@ -231,6 +273,7 @@ public class VideoTrimHelper {
                                                  float cropRight, float cropBottom,
                                                  int outW, int outH, float speed,
                                                  Uri extraAudioUri,
+                                                 boolean useDefaultAudio,
                                                  float originalAudioVol,
                                                  float extraAudioVol,
                                                  TrimCallback callback) throws Exception {
@@ -281,9 +324,9 @@ public class VideoTrimHelper {
             long endUs = endMs * 1000L;
             boolean speedChanged = Math.abs(speed - 1.0f) > 0.01f;
             SpeedAudioResult speedAudio = null;
-            if (extraAudioUri != null) {
+            if (extraAudioUri != null || useDefaultAudio) {
                 speedAudio = mixExtraAudioToAac(context, audioExtractor, audioTrackIdx, srcAudioFormat,
-                        startUs, endUs, speed, extraAudioUri, originalAudioVol, extraAudioVol);
+                        startUs, endUs, speed, extraAudioUri, useDefaultAudio, originalAudioVol, extraAudioVol);
             } else if (srcAudioFormat != null && speedChanged) {
                 speedAudio = transcodeAudioWithSpeed(audioExtractor, audioTrackIdx, srcAudioFormat, startUs, endUs, speed);
             }
@@ -292,7 +335,7 @@ public class VideoTrimHelper {
             int muxAudioTrack = -1;
             if (speedAudio != null && speedAudio.outputFormat != null) {
                 muxAudioTrack = muxer.addTrack(speedAudio.outputFormat);
-            } else if (srcAudioFormat != null && !speedChanged && extraAudioUri == null) {
+            } else if (srcAudioFormat != null && !speedChanged && extraAudioUri == null && !useDefaultAudio) {
                 muxAudioTrack = muxer.addTrack(srcAudioFormat);
             }
 
@@ -359,6 +402,48 @@ public class VideoTrimHelper {
             FloatBuffer texBuf = ByteBuffer.allocateDirect(TEX_COORDS.length * 4)
                     .order(ByteOrder.nativeOrder()).asFloatBuffer();
             texBuf.put(TEX_COORDS).position(0);
+
+            // Prepare default watermark overlay texture
+            WatermarkSettings wmSettings = new WatermarkSettings(context);
+            String wmText = wmSettings.getWatermarkText();
+            if (wmText == null || wmText.trim().isEmpty()) {
+                wmText = "Screen Recorder";
+            }
+            Bitmap wmBitmap = buildDefaultWatermarkBitmap(wmText, outW);
+            int[] wmTexIds = new int[1];
+            GLES20.glGenTextures(1, wmTexIds, 0);
+            int wmTexId = wmTexIds[0];
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, wmTexId);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, wmBitmap, 0);
+            int wmProg = createProgram(WM_VERTEX_SHADER, WM_FRAGMENT_SHADER);
+            int wmPosHandle = GLES20.glGetAttribLocation(wmProg, "aPosition");
+            int wmTexHandle = GLES20.glGetAttribLocation(wmProg, "aTexCoord");
+            int wmSamplerHandle = GLES20.glGetUniformLocation(wmProg, "uWmTexture");
+
+            float wmWFrac = Math.min(0.6f, (float) wmBitmap.getWidth() / outW);
+            float wmHFrac = Math.min(0.2f, (float) wmBitmap.getHeight() / outH);
+            float marginX = 0.04f;
+            float marginY = 0.04f;
+            float wmRight = 1.0f - marginX;
+            float wmLeft = wmRight - wmWFrac * 2f;
+            float wmBottom = -1.0f + marginY;
+            float wmTop = wmBottom + wmHFrac * 2f;
+            float[] wmQuad = {
+                    wmLeft, wmBottom,
+                    wmRight, wmBottom,
+                    wmLeft, wmTop,
+                    wmRight, wmTop
+            };
+            float[] wmTexCoords = {0f, 1f, 1f, 1f, 0f, 0f, 1f, 0f};
+            FloatBuffer wmQuadBuf = ByteBuffer.allocateDirect(wmQuad.length * 4)
+                    .order(ByteOrder.nativeOrder()).asFloatBuffer();
+            wmQuadBuf.put(wmQuad).position(0);
+            FloatBuffer wmTexBuf = ByteBuffer.allocateDirect(wmTexCoords.length * 4)
+                    .order(ByteOrder.nativeOrder()).asFloatBuffer();
+            wmTexBuf.put(wmTexCoords).position(0);
+            wmBitmap.recycle();
 
             surfaceTexture = new SurfaceTexture(oesTexId);
             final Object frameLock = new Object();
@@ -441,6 +526,20 @@ public class VideoTrimHelper {
                             GLES20.glEnableVertexAttribArray(texHandle);
                             GLES20.glVertexAttribPointer(texHandle, 2, GLES20.GL_FLOAT, false, 0, texBuf);
                             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+
+                            // Draw default watermark overlay
+                            GLES20.glEnable(GLES20.GL_BLEND);
+                            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+                            GLES20.glUseProgram(wmProg);
+                            GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+                            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, wmTexId);
+                            GLES20.glUniform1i(wmSamplerHandle, 0);
+                            GLES20.glEnableVertexAttribArray(wmPosHandle);
+                            GLES20.glVertexAttribPointer(wmPosHandle, 2, GLES20.GL_FLOAT, false, 0, wmQuadBuf);
+                            GLES20.glEnableVertexAttribArray(wmTexHandle);
+                            GLES20.glVertexAttribPointer(wmTexHandle, 2, GLES20.GL_FLOAT, false, 0, wmTexBuf);
+                            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+                            GLES20.glDisable(GLES20.GL_BLEND);
 
                             long ptsNs = Math.max(0L, (long) ((decInfo.presentationTimeUs - startUs) * 1000.0 / speed));
                             EGLExt.eglPresentationTimeANDROID(eglDisplay, eglSurface, ptsNs);
@@ -755,6 +854,7 @@ public class VideoTrimHelper {
                                                         long endUs,
                                                         float speed,
                                                         Uri extraAudioUri,
+                                                        boolean useDefaultAudio,
                                                         float originalVol,
                                                         float extraVol) {
         try {
@@ -783,18 +883,27 @@ public class VideoTrimHelper {
                 }
             }
 
-            DecodedPcm extra = decodeUriAudioToPcm(context, extraAudioUri);
-            if (extra != null && extra.samples.length > 0 && extraVol > 0.01f) {
-                int extraFrames = extra.samples.length / extra.channels;
-                for (int f = 0; f < outFrames; f++) {
-                    long srcPos = Math.round(f * (double) extra.sampleRate / targetRate);
-                    int srcF = (int) (srcPos % extraFrames);
-                    for (int c = 0; c < targetChannels; c++) {
-                        int srcC = Math.min(extra.channels - 1, c);
-                        int add = Math.round(extra.samples[srcF * extra.channels + srcC] * extraVol);
-                        int sum = mixedPcm[f * targetChannels + c] + add;
-                        mixedPcm[f * targetChannels + c] = (short) Math.max(-32768, Math.min(32767, sum));
+            if (extraAudioUri != null && extraVol > 0.01f) {
+                DecodedPcm extra = decodeUriAudioToPcm(context, extraAudioUri);
+                if (extra != null && extra.samples.length > 0) {
+                    int extraFrames = extra.samples.length / extra.channels;
+                    for (int f = 0; f < outFrames; f++) {
+                        long srcPos = Math.round(f * (double) extra.sampleRate / targetRate);
+                        int srcF = (int) (srcPos % extraFrames);
+                        for (int c = 0; c < targetChannels; c++) {
+                            int srcC = Math.min(extra.channels - 1, c);
+                            int add = Math.round(extra.samples[srcF * extra.channels + srcC] * extraVol);
+                            int sum = mixedPcm[f * targetChannels + c] + add;
+                            mixedPcm[f * targetChannels + c] = (short) Math.max(-32768, Math.min(32767, sum));
+                        }
                     }
+                }
+            } else if (useDefaultAudio && extraVol > 0.01f) {
+                short[] defaultPcm = DefaultAudioGenerator.generateAmbientLoop(
+                        outFrames, targetRate, targetChannels, extraVol);
+                for (int i = 0; i < mixedPcm.length && i < defaultPcm.length; i++) {
+                    int sum = mixedPcm[i] + defaultPcm[i];
+                    mixedPcm[i] = (short) Math.max(-32768, Math.min(32767, sum));
                 }
             }
 
@@ -802,6 +911,29 @@ public class VideoTrimHelper {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    private static Bitmap buildDefaultWatermarkBitmap(String text, int videoWidth) {
+        Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        textPaint.setColor(Color.WHITE);
+        textPaint.setTextSize(Math.max(22f, videoWidth * 0.032f));
+        textPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+
+        float textW = textPaint.measureText(text);
+        Paint.FontMetrics fm = textPaint.getFontMetrics();
+        float textH = fm.descent - fm.ascent;
+        int padH = 18;
+        int padV = 10;
+        int bmpW = Math.max(64, Math.round(textW + padH * 2));
+        int bmpH = Math.max(32, Math.round(textH + padV * 2));
+
+        Bitmap bmp = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bgPaint.setColor(0x88000000);
+        canvas.drawRoundRect(new RectF(0, 0, bmpW, bmpH), 14f, 14f, bgPaint);
+        canvas.drawText(text, padH, padV - fm.ascent, textPaint);
+        return bmp;
     }
 
     private static final class DecodedPcm {

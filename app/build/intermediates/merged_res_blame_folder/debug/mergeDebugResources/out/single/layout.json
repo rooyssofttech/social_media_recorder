@@ -56,11 +56,11 @@
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_social_accounts.xml"
     },
     {
-        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/layout_text_to_video_tab.xml",
-        "source": "com.example.screenrecorder.app-main-34:/layout/layout_text_to_video_tab.xml"
-    },
-    {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_image_viewer.xml",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_image_viewer.xml"
+    },
+    {
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/item_recording.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/item_recording.xml"
     }
 ]

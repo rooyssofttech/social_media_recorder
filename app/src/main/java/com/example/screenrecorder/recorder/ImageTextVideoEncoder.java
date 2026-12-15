@@ -278,12 +278,11 @@ public class ImageTextVideoEncoder {
             VideoLoopReader videoLoopReader = null;
             Bitmap sourceBitmap = null;
             try {
-                callback.onProgress(5, "Synthesizing smooth natural voice...");
+                callback.onProgress(5, "Synthesizing warm storyteller voice...");
                 String naturalText = formatSpeechTextForStyle(text, speakingStyle);
-                synthesizeTextToWav(context, naturalText, langCode, customPitch, customSpeed, speakingStyle, wavFile);
+                WavData wav = synthesizeUnlimitedTextToPcm(context, naturalText, langCode, customPitch, customSpeed, speakingStyle);
 
-                callback.onProgress(22, "Smoothing voice tone & preparing media...");
-                WavData wav = readWavFile(wavFile);
+                callback.onProgress(22, "Adding high-bass warmth & background audio...");
                 smoothVoicePcm(wav.pcmData, wav.sampleRate, wav.channels, speakingStyle == STYLE_SONG);
                 long audioDurationUs = wav.getDurationUs();
                 long totalDurationUs = Math.max(MIN_DURATION_US, audioDurationUs + TAIL_PADDING_US);
@@ -332,7 +331,7 @@ public class ImageTextVideoEncoder {
 
                 callback.onProgress(94, "Saving video to gallery...");
                 String displayName = "ScreenRec_TextVid_"
-                        + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date())
+                        + new SimpleDateFormat("yyyyMMddHHmmss", Locale.US).format(new Date())
                         + ".mp4";
                 Uri savedUri = saveMp4ToMediaStore(context, tempMp4, displayName);
                 if (savedUri == null) {
@@ -392,13 +391,13 @@ public class ImageTextVideoEncoder {
         return chunks;
     }
 
-    private static void synthesizeTextToWav(@NonNull Context context,
-                                            @NonNull String text,
-                                            int langCode,
-                                            float customPitch,
-                                            float customSpeed,
-                                            int speakingStyle,
-                                            @NonNull File outWav) throws Exception {
+    private static WavData synthesizeUnlimitedTextToPcm(@NonNull Context context,
+                                                        @NonNull String text,
+                                                        int langCode,
+                                                        float customPitch,
+                                                        float customSpeed,
+                                                        int speakingStyle) throws Exception {
+        List<String> chunks = splitTextForTts(text, 3200);
         CountDownLatch initLatch = new CountDownLatch(1);
         AtomicBoolean initOk = new AtomicBoolean(false);
         final TextToSpeech[] ttsHolder = new TextToSpeech[1];
@@ -414,46 +413,92 @@ public class ImageTextVideoEncoder {
         }
 
         TextToSpeech tts = ttsHolder[0];
+        ByteArrayOutputStream combinedPcm = new ByteArrayOutputStream();
+        int sampleRate = 22050;
+        int channels = 1;
+        int bitsPerSample = 16;
+
         try {
             configureTtsWithStyle(tts, langCode, customPitch, customSpeed, speakingStyle);
+            for (String chunk : chunks) {
+                File chunkWav = new File(context.getCacheDir(), "tts_chunk_" + UUID.randomUUID() + ".wav");
+                try {
+                    CountDownLatch synthLatch = new CountDownLatch(1);
+                    AtomicBoolean synthOk = new AtomicBoolean(false);
+                    String utteranceId = UUID.randomUUID().toString();
 
-            CountDownLatch synthLatch = new CountDownLatch(1);
-            AtomicBoolean synthOk = new AtomicBoolean(false);
-            String utteranceId = UUID.randomUUID().toString();
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override
+                        public void onStart(String uid) {
+                        }
 
-            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                @Override
-                public void onStart(String uid) {
-                }
+                        @Override
+                        public void onDone(String uid) {
+                            if (utteranceId.equals(uid)) {
+                                synthOk.set(true);
+                                synthLatch.countDown();
+                            }
+                        }
 
-                @Override
-                public void onDone(String uid) {
-                    if (utteranceId.equals(uid)) {
-                        synthOk.set(true);
-                        synthLatch.countDown();
+                        @Override
+                        public void onError(String uid) {
+                            if (utteranceId.equals(uid)) {
+                                synthOk.set(false);
+                                synthLatch.countDown();
+                            }
+                        }
+                    });
+
+                    Bundle params = new Bundle();
+                    int res = tts.synthesizeToFile(chunk, params, chunkWav, utteranceId);
+                    if (res != TextToSpeech.SUCCESS) {
+                        throw new IOException("TTS synthesizeToFile failed");
                     }
-                }
-
-                @Override
-                public void onError(String uid) {
-                    if (utteranceId.equals(uid)) {
-                        synthOk.set(false);
-                        synthLatch.countDown();
+                    if (!synthLatch.await(90, TimeUnit.SECONDS) || !synthOk.get() || !chunkWav.exists() || chunkWav.length() < 44) {
+                        throw new IOException("Speech synthesis timed out or failed");
                     }
+                    WavData part = readWavFile(chunkWav);
+                    sampleRate = part.sampleRate;
+                    channels = part.channels;
+                    bitsPerSample = part.bitsPerSample;
+                    combinedPcm.write(part.pcmData);
+                } finally {
+                    //noinspection ResultOfMethodCallIgnored
+                    chunkWav.delete();
                 }
-            });
-
-            Bundle params = new Bundle();
-            int res = tts.synthesizeToFile(text, params, outWav, utteranceId);
-            if (res != TextToSpeech.SUCCESS) {
-                throw new IOException("TTS synthesizeToFile failed");
-            }
-            if (!synthLatch.await(60, TimeUnit.SECONDS) || !synthOk.get() || !outWav.exists() || outWav.length() < 44) {
-                throw new IOException("Speech synthesis timed out or failed");
             }
         } finally {
             tts.shutdown();
         }
+        return new WavData(sampleRate, channels, bitsPerSample, combinedPcm.toByteArray());
+    }
+
+    private static List<String> splitTextForTts(@NonNull String text, int maxChunkLen) {
+        List<String> out = new ArrayList<>();
+        if (text.length() <= maxChunkLen) {
+            out.add(text);
+            return out;
+        }
+        String[] sentences = text.split("(?<=[.!?\\n])\\s+");
+        StringBuilder cur = new StringBuilder();
+        for (String s : sentences) {
+            if (cur.length() > 0 && cur.length() + s.length() + 1 > maxChunkLen) {
+                out.add(cur.toString());
+                cur.setLength(0);
+            }
+            if (s.length() > maxChunkLen) {
+                for (int i = 0; i < s.length(); i += maxChunkLen) {
+                    out.add(s.substring(i, Math.min(s.length(), i + maxChunkLen)));
+                }
+            } else {
+                if (cur.length() > 0) cur.append(' ');
+                cur.append(s);
+            }
+        }
+        if (cur.length() > 0) {
+            out.add(cur.toString());
+        }
+        return out;
     }
 
     private interface ProgressListener {
@@ -1019,8 +1064,8 @@ public class ImageTextVideoEncoder {
     }
 
     /**
-     * Applies a gentle de-harshing low-pass filter, optional soft musical backing for Song style,
-     * fade-in/out, and soft normalization so the voice is warm and pleasant.
+     * Applies high-bass warmth boost, de-harshing low-pass filter, default background ambient music,
+     * fade-in/out, and soft normalization so the voice sounds rich, human, and story-like.
      */
     private static void smoothVoicePcm(@NonNull byte[] pcmBytes,
                                        int sampleRate,
@@ -1034,16 +1079,23 @@ public class ImageTextVideoEncoder {
         ByteBuffer.wrap(pcmBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(samples);
 
         double dt = 1.0 / sampleRate;
-        double rc = 1.0 / (2.0 * Math.PI * 5800.0);
-        double alpha = dt / (rc + dt);
+        // 5.2 kHz de-harshing filter to remove metallic TTS sibilance
+        double rcHigh = 1.0 / (2.0 * Math.PI * 5200.0);
+        double alphaHigh = dt / (rcHigh + dt);
+        // 190 Hz low-pass shelf for rich, high-bass human warmth
+        double rcBass = 1.0 / (2.0 * Math.PI * 190.0);
+        double alphaBass = dt / (rcBass + dt);
 
         int peak = 1;
         for (int ch = 0; ch < channels; ch++) {
-            double prev = samples[ch];
+            double prevHigh = samples[ch];
+            double prevBass = samples[ch];
             for (int i = ch; i < totalSamples; i += channels) {
-                prev = prev + alpha * (samples[i] - prev);
-                int filtered = (int) Math.round(prev);
-                samples[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, filtered));
+                prevHigh = prevHigh + alphaHigh * (samples[i] - prevHigh);
+                prevBass = prevBass + alphaBass * (prevHigh - prevBass);
+                // Add +45% bass shelf warmth
+                int warmed = (int) Math.round(prevHigh + prevBass * 0.45);
+                samples[i] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, warmed));
                 int abs = Math.abs(samples[i]);
                 if (abs > peak) {
                     peak = abs;
@@ -1055,8 +1107,9 @@ public class ImageTextVideoEncoder {
         int fadeFrames = Math.min(totalSamples / (channels * 2), (sampleRate * 15) / 1000);
         int totalFrames = totalSamples / channels;
 
-        // Soft warm chord progression (C4-G4-Am-F4) for Song mode
-        final double[] chordRoots = {261.63, 196.00, 220.00, 174.61};
+        // Mix default background ambient audio (stronger in Song mode, subtle in Story/Info/News)
+        float bgVol = addSongBacking ? 0.35f : 0.16f;
+        short[] bgAmbient = DefaultAudioGenerator.generateAmbientLoop(totalFrames, sampleRate, channels, bgVol);
 
         for (int f = 0; f < totalFrames; f++) {
             double env = 1.0;
@@ -1067,19 +1120,10 @@ public class ImageTextVideoEncoder {
                     env = (double) (totalFrames - 1 - f) / fadeFrames;
                 }
             }
-            double songPad = 0.0;
-            if (addSongBacking) {
-                double sec = (double) f / sampleRate;
-                int bar = ((int) (sec / 1.5)) % chordRoots.length;
-                double root = chordRoots[bar];
-                double fifth = root * 1.498;
-                double beatEnv = 0.65 + 0.35 * Math.sin(2.0 * Math.PI * (sec / 0.75));
-                songPad = (Math.sin(2.0 * Math.PI * root * sec) * 0.6
-                        + Math.sin(2.0 * Math.PI * fifth * sec) * 0.4) * 1400.0 * beatEnv;
-            }
             for (int ch = 0; ch < channels; ch++) {
                 int idx = f * channels + ch;
-                int val = (int) Math.round((samples[idx] * gain + songPad) * env);
+                int bg = (idx < bgAmbient.length) ? bgAmbient[idx] : 0;
+                int val = (int) Math.round((samples[idx] * gain + bg) * env);
                 samples[idx] = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, val));
             }
         }

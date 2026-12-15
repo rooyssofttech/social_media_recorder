@@ -72,10 +72,6 @@
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\xml\\file_paths.xml"
     },
     {
-        "merged": "com.example.screenrecorder.app-debug-32:/layout_layout_text_to_video_tab.xml.flat",
-        "source": "com.example.screenrecorder.app-main-34:/layout/layout_text_to_video_tab.xml"
-    },
-    {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_bg_live_pill_on.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\bg_live_pill_on.xml"
     },
@@ -142,6 +138,10 @@
     {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_info.xml.flat",
         "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\drawable\\ic_info.xml"
+    },
+    {
+        "merged": "com.example.screenrecorder.app-debug-32:/layout_item_recording.xml.flat",
+        "source": "com.example.screenrecorder.app-main-34:/layout/item_recording.xml"
     },
     {
         "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-debug-32:\\drawable_ic_crop.xml.flat",

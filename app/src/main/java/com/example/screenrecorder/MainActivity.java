@@ -761,21 +761,32 @@ public class MainActivity extends AppCompatActivity {
                 ttvPreviewTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override
                     public void onStart(String utteranceId) {
-                        runOnUiThread(() -> setPreviewSpeakingUi(true));
+                        if ("ttv_preview".equals(utteranceId)) {
+                            runOnUiThread(() -> setPreviewSpeakingUi(true));
+                        }
                     }
 
                     @Override
                     public void onDone(String utteranceId) {
-                        runOnUiThread(() -> setPreviewSpeakingUi(false));
+                        if ("ttv_preview".equals(utteranceId)) {
+                            runOnUiThread(() -> setPreviewSpeakingUi(false));
+                        }
                     }
 
                     @Override
                     public void onError(String utteranceId) {
-                        runOnUiThread(() -> setPreviewSpeakingUi(false));
+                        if ("ttv_preview".equals(utteranceId)) {
+                            runOnUiThread(() -> setPreviewSpeakingUi(false));
+                        }
                     }
                 });
+                // Pre-configure and warm up TTS engine so Preview Voice starts immediately
+                preconfigurePreviewTts(true);
             }
         });
+
+        binding.tabTextToVideo.rgTtvLanguage.setOnCheckedChangeListener((g, id) -> preconfigurePreviewTts(false));
+        binding.tabTextToVideo.rgTtvSpeakingStyle.setOnCheckedChangeListener((g, id) -> preconfigurePreviewTts(false));
 
         binding.tabTextToVideo.btnTtvPickImage.setOnClickListener(v ->
                 pickTtvImageLauncher.launch(new String[]{"image/*"}));
@@ -990,6 +1001,17 @@ public class MainActivity extends AppCompatActivity {
         ttvPreviewAnimator.start();
     }
 
+    private void preconfigurePreviewTts(boolean warmup) {
+        if (!ttvPreviewReady || ttvPreviewTts == null) {
+            return;
+        }
+        ImageTextVideoEncoder.configureTtsWithStyle(
+                ttvPreviewTts, getTtvLanguageCode(), getTtvPitch(), getTtvSpeed(), getTtvSpeakingStyle());
+        if (warmup) {
+            ttvPreviewTts.playSilentUtterance(10, TextToSpeech.QUEUE_ADD, "warmup");
+        }
+    }
+
     private void previewTtvVoice() {
         if (!ttvPreviewReady || ttvPreviewTts == null) {
             Toast.makeText(this, R.string.tts_not_ready, Toast.LENGTH_SHORT).show();
@@ -1011,8 +1033,8 @@ public class MainActivity extends AppCompatActivity {
         }
         int style = getTtvSpeakingStyle();
         setPreviewSpeakingUi(true);
-        ImageTextVideoEncoder.configureTtsWithStyle(
-                ttvPreviewTts, langCode, getTtvPitch(), getTtvSpeed(), style);
+        ttvPreviewTts.setPitch(Math.max(0.88f, Math.min(1.12f, getTtvPitch())));
+        ttvPreviewTts.setSpeechRate(Math.max(0.82f, Math.min(1.15f, getTtvSpeed())));
         ttvPreviewTts.speak(
                 ImageTextVideoEncoder.formatSpeechTextForStyle(text, style),
                 TextToSpeech.QUEUE_FLUSH,

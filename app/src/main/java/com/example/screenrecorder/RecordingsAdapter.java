@@ -1,9 +1,14 @@
 package com.example.screenrecorder;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.format.DateFormat;
 import android.text.format.Formatter;
+import android.util.LruCache;
+import android.util.Size;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +30,8 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RecordingsAdapter extends RecyclerView.Adapter<RecordingsAdapter.ViewHolder> {
 
@@ -58,6 +65,14 @@ public class RecordingsAdapter extends RecyclerView.Adapter<RecordingsAdapter.Vi
     private final Set<Uri> selectedUris = new LinkedHashSet<>();
     private final OnRecordingActionListener listener;
     private boolean selectionMode = false;
+    private final ExecutorService thumbExecutor = Executors.newFixedThreadPool(2);
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final LruCache<Uri, Bitmap> thumbCache = new LruCache<Uri, Bitmap>(4 * 1024 * 1024) {
+        @Override
+        protected int sizeOf(@NonNull Uri key, @NonNull Bitmap value) {
+            return value.getByteCount();
+        }
+    };
 
     public RecordingsAdapter(OnRecordingActionListener listener) {
         this.listener = listener;
@@ -178,7 +193,31 @@ public class RecordingsAdapter extends RecyclerView.Adapter<RecordingsAdapter.Vi
         String sizeStr = Formatter.formatShortFileSize(ctx, item.sizeBytes);
         String dateStr = DateFormat.format("MMM dd, HH:mm", new Date(item.dateAddedSec * 1000L)).toString();
         holder.tvMeta.setText(dateStr + " • " + sizeStr);
-        holder.ivTypeIcon.setImageResource(item.isVideo ? R.drawable.ic_video : R.drawable.ic_image);
+        holder.ivTypeIcon.setTag(item.uri);
+        Bitmap cachedThumb = thumbCache.get(item.uri);
+        if (cachedThumb != null && !cachedThumb.isRecycled()) {
+            holder.ivTypeIcon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            holder.ivTypeIcon.setImageBitmap(cachedThumb);
+        } else {
+            holder.ivTypeIcon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            holder.ivTypeIcon.setImageResource(item.isVideo ? R.drawable.ic_video : R.drawable.ic_image);
+            thumbExecutor.execute(() -> {
+                try {
+                    Bitmap thumb = ctx.getContentResolver().loadThumbnail(item.uri, new Size(160, 160), null);
+                    if (thumb != null) {
+                        thumbCache.put(item.uri, thumb);
+                        mainHandler.post(() -> {
+                            Object tag = holder.ivTypeIcon.getTag();
+                            if (item.uri.equals(tag)) {
+                                holder.ivTypeIcon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                                holder.ivTypeIcon.setImageBitmap(thumb);
+                            }
+                        });
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        }
 
         boolean selected = selectionMode && selectedUris.contains(item.uri);
         holder.cbSelect.setVisibility(selectionMode ? View.VISIBLE : View.GONE);

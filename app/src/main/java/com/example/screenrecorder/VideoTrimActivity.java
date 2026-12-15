@@ -130,9 +130,10 @@ public class VideoTrimActivity extends AppCompatActivity {
                 pickOverlayAudioLauncher.launch(new String[]{"audio/*"}));
         binding.btnClearOverlayAudio.setOnClickListener(v -> {
             overlayAudioUri = null;
-            binding.tvOverlayAudioName.setText("No extra audio selected");
+            binding.tvOverlayAudioName.setText("Default: Ambient Studio Loop (Always Active)");
             binding.btnClearOverlayAudio.setVisibility(View.GONE);
         });
+        binding.tvOverlayAudioName.setText("Default: Ambient Studio Loop (Always Active)");
     }
 
     private void setupToolbar() {
@@ -168,22 +169,16 @@ public class VideoTrimActivity extends AppCompatActivity {
                 updateCropDimensionsLabel(left, top, right, bottom));
 
         SharedPreferences prefs = getSharedPreferences(PREFS_CROP, MODE_PRIVATE);
-        boolean savedOnce = prefs.getBoolean(KEY_CROP_SAVED_ONCE, false);
-        if (savedOnce) {
-            float l = prefs.getFloat(KEY_CROP_LEFT, 0f);
-            float t = prefs.getFloat(KEY_CROP_TOP, 0f);
-            float r = prefs.getFloat(KEY_CROP_RIGHT, 1f);
-            float b = prefs.getFloat(KEY_CROP_BOTTOM, 1f);
-            binding.cropOverlay.setNormalizedCrop(l, t, r, b);
-            binding.cropOverlay.setLocked(true);
-            binding.tvCropSavedBadge.setVisibility(View.VISIBLE);
-            binding.btnResetCrop.setVisibility(View.VISIBLE);
-        } else {
-            binding.cropOverlay.setLocked(false);
-            binding.tvCropSavedBadge.setVisibility(View.GONE);
-            binding.btnResetCrop.setVisibility(View.VISIBLE);
-            updateCropDimensionsLabel(0f, 0f, 1f, 1f);
-        }
+        float l = prefs.getFloat(KEY_CROP_LEFT, 0f);
+        float t = prefs.getFloat(KEY_CROP_TOP, 0f);
+        float r = prefs.getFloat(KEY_CROP_RIGHT, 1f);
+        float b = prefs.getFloat(KEY_CROP_BOTTOM, 1f);
+        binding.cropOverlay.setNormalizedCrop(l, t, r, b);
+        // Always keep crop width & height changeable
+        binding.cropOverlay.setLocked(false);
+        binding.tvCropSavedBadge.setVisibility(View.GONE);
+        binding.btnResetCrop.setVisibility(View.VISIBLE);
+        updateCropDimensionsLabel(l, t, r, b);
 
         binding.btnResetCrop.setOnClickListener(v -> {
             prefs.edit()
@@ -371,19 +366,19 @@ public class VideoTrimActivity extends AppCompatActivity {
         binding.layoutExportProgress.setVisibility(View.VISIBLE);
         binding.btnExportTrim.setEnabled(false);
 
-        String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+        String timestamp = new SimpleDateFormat("yyyyMMddHHmmss", Locale.US).format(new Date());
         File cacheDir = new File(getCacheDir(), "crops");
         if (!cacheDir.exists()) {
             cacheDir.mkdirs();
         }
         File tempOut = new File(cacheDir, "ScreenCrop_" + timestamp + ".mp4");
 
-        float origVol = binding.cbMuteOriginalAudio.isChecked() ? 0.0f : 0.65f;
+        float origVol = binding.cbMuteOriginalAudio.isChecked() ? 0.0f : 0.85f;
         float extraVol = binding.sbOverlayAudioVol.getProgress() / 100.0f;
 
         VideoTrimHelper.trimAndCropVideo(this, videoUri, tempOut, startTrimMs, endTrimMs,
                 cropLeft, cropTop, cropRight, cropBottom, playbackSpeed,
-                overlayAudioUri, origVol, extraVol,
+                overlayAudioUri, true, origVol, extraVol,
                 new VideoTrimHelper.TrimCallback() {
                     @Override
                     public void onProgress(int percent) {
