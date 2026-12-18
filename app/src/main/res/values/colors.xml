@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#E53935</color>
-    <color name="primary_dark">#B71C1C</color>
-    <color name="surface_bg">#121212</color>
-    <color name="card_bg">#1E1E24</color>
-    <color name="card_stroke">#2C2C36</color>
-    <color name="text_primary">#F5F5F7</color>
-    <color name="text_secondary">#A0A0B0</color>
-    <color name="accent_blue">#4FC3F7</color>
+    <!-- Unified with Gallery Material 3 Indigo Theme -->
+    <color name="primary">#3B50DF</color>
+    <color name="primary_dark">#253A99</color>
+    <color name="surface_bg">#111216</color>
+    <color name="card_bg">#181920</color>
+    <color name="card_stroke">#2C2D35</color>
+    <color name="text_primary">#E4E1E6</color>
+    <color name="text_secondary">#C7C5D0</color>
+    <color name="accent_blue">#8C9EFF</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="scrollbar_thumb">#803B50DF</color>
-    <color name="scrollbar_track">#15FFFFFF</color>
+    <color name="scrollbar_thumb">#808C9EFF</color>
+    <color name="scrollbar_track">#1AFFFFFF</color>
 </resources>
