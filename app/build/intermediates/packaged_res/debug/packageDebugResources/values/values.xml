@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="accent_blue">#4FC3F7</color>
+    <color name="accent_blue">#8C9EFF</color>
     <color name="black">#000000</color>
-    <color name="card_bg">#1E1E24</color>
-    <color name="card_stroke">#2C2C36</color>
-    <color name="primary">#E53935</color>
-    <color name="primary_dark">#B71C1C</color>
-    <color name="scrollbar_thumb">#803B50DF</color>
-    <color name="scrollbar_track">#15FFFFFF</color>
-    <color name="surface_bg">#121212</color>
-    <color name="text_primary">#F5F5F7</color>
-    <color name="text_secondary">#A0A0B0</color>
+    <color name="card_bg">#181920</color>
+    <color name="card_stroke">#2C2D35</color>
+    <color name="primary">#3B50DF</color>
+    <color name="primary_dark">#253A99</color>
+    <color name="scrollbar_thumb">#808C9EFF</color>
+    <color name="scrollbar_track">#1AFFFFFF</color>
+    <color name="surface_bg">#111216</color>
+    <color name="text_primary">#E4E1E6</color>
+    <color name="text_secondary">#C7C5D0</color>
     <color name="white">#FFFFFF</color>
     <string name="about_description">Screen Recorder is a free, ad-free screen and audio recorder designed for a fast, simple, and seamless experience. Easily capture your screen, internal audio, and custom watermarks with a clean interface, smooth performance, and privacy at its core.</string>
     <string name="about_footer">100% Offline • No Ads • Zero Tracking</string>
@@ -196,12 +196,25 @@
     <string name="watermark_text_hint">Watermark Text</string>
     <string name="your_voice_tone_label">Your Voice Tone (Custom, Not Default)</string>
     <style name="Theme.ScreenRecorder" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimary">@color/accent_blue</item>
+        <item name="colorOnPrimary">#00189B</item>
+        <item name="colorPrimaryContainer">@color/primary_dark</item>
+        <item name="colorOnPrimaryContainer">#DFE0FF</item>
+        <item name="colorSecondary">#C5C4DD</item>
+        <item name="colorOnSecondary">#2E2F42</item>
+        <item name="android:colorBackground">@color/surface_bg</item>
+        <item name="colorOnBackground">@color/text_primary</item>
         <item name="android:windowBackground">@color/surface_bg</item>
         <item name="colorSurface">@color/card_bg</item>
-        <item name="android:statusBarColor">@color/surface_bg</item>
-        <item name="android:navigationBarColor">@color/surface_bg</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">#232530</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">#91909A</item>
+        <item name="colorOutlineVariant">@color/card_stroke</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
     <style name="Theme.ScreenRecorder.Splash" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@drawable/bg_splash_gradient</item>
