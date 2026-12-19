@@ -8,16 +8,27 @@ android {
 
     defaultConfig {
         applicationId "com.example.screenrecorder"
-        minSdk 29
+        minSdk 24
         targetSdk 35
         versionCode 2
         versionName "1.0.1"
     }
 
+    signingConfigs {
+        debug {
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig signingConfigs.debug
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.debug
         }
     }
 

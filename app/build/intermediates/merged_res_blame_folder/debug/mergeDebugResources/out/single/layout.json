@@ -1,63 +1,55 @@
 [
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\item_recording.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\item_recording.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_image_viewer.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_image_viewer.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_main.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_main.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_settings.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_settings.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_splash.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_splash.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_image_text_to_video.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_image_text_to_video.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\overlay_recording.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\overlay_recording.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_video_player.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_video_player.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_about.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_about.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_main.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_main.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\dialog_connect_social.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\dialog_connect_social.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/dialog_connect_social.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/dialog_connect_social.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_video_trim.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_video_trim.xml"
-    },
-    {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\item_social_account.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\item_social_account.xml"
-    },
-    {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_video_player.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_video_player.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/item_social_account.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/item_social_account.xml"
     },
     {
         "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_video_trim.xml",
         "source": "com.example.screenrecorder.app-main-34:/layout/activity_video_trim.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_image_text_to_video.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_image_text_to_video.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/overlay_recording.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/overlay_recording.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\layout_text_to_video_tab.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\layout_text_to_video_tab.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_about.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_about.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_settings.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_settings.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/layout_text_to_video_tab.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/layout_text_to_video_tab.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_social_accounts.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_social_accounts.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_splash.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_splash.xml"
     },
     {
-        "merged": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-mergeDebugResources-31:\\layout\\activity_image_viewer.xml",
-        "source": "C:\\Users\\Administrator\\.gradle\\daemon\\8.7\\com.example.screenrecorder.app-main-34:\\layout\\activity_image_viewer.xml"
+        "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/activity_social_accounts.xml",
+        "source": "com.example.screenrecorder.app-main-34:/layout/activity_social_accounts.xml"
     },
     {
         "merged": "com.example.screenrecorder.app-mergeDebugResources-31:/layout/item_recording.xml",

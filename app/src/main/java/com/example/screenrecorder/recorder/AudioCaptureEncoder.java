@@ -10,6 +10,7 @@ import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
 import android.media.MediaRecorder;
 import android.media.projection.MediaProjection;
+import android.os.Build;
 import android.util.Log;
 
 import com.example.screenrecorder.settings.WatermarkSettings;
@@ -75,8 +76,11 @@ public class AudioCaptureEncoder {
                 SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
         int bufferSize = Math.max(minBufSize * 2, BYTES_PER_FRAME * 4);
 
-        if (audioMode == WatermarkSettings.AUDIO_INTERNAL
-                || audioMode == WatermarkSettings.AUDIO_INTERNAL_AND_MIC) {
+        boolean wantsInternal = (audioMode == WatermarkSettings.AUDIO_INTERNAL
+                || audioMode == WatermarkSettings.AUDIO_INTERNAL_AND_MIC);
+        boolean canCaptureInternal = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+
+        if (wantsInternal && canCaptureInternal) {
             AudioPlaybackCaptureConfiguration config =
                     new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
                             .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
@@ -96,7 +100,8 @@ public class AudioCaptureEncoder {
         }
 
         if (audioMode == WatermarkSettings.AUDIO_MIC
-                || audioMode == WatermarkSettings.AUDIO_INTERNAL_AND_MIC) {
+                || audioMode == WatermarkSettings.AUDIO_INTERNAL_AND_MIC
+                || (wantsInternal && !canCaptureInternal)) {
             int micMinBuf = AudioRecord.getMinBufferSize(
                     SAMPLE_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
             int micBufSize = Math.max(micMinBuf * 2, BYTES_PER_FRAME * 4);
