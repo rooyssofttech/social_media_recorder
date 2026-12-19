@@ -59,6 +59,7 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
     private WatermarkSettings settings;
+    private VoiceCommandHelper voiceHelper;
     private RecordingsAdapter adapter;
     private MediaProjectionManager projectionManager;
     private final ExecutorService mediaLoadExecutor = Executors.newSingleThreadExecutor();
@@ -207,6 +208,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        voiceHelper = new VoiceCommandHelper(this, this::handleVoiceCommand);
+        voiceHelper.attachMicFab();
 
         settings = new WatermarkSettings(this);
         projectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
@@ -1181,9 +1184,27 @@ public class MainActivity extends AppCompatActivity {
         return ImageTextVideoEncoder.ANIM_ZOOM_PAN;
     }
 
+    private void handleVoiceCommand(String cmd) {
+        com.example.screenrecorder.recorder.LocalContentAiHelper.recordSessionUsage(this, cmd.contains("live"), true);
+        if (cmd.contains("stop")) {
+            Intent stopIntent = new Intent(this, ScreenRecordService.class);
+            stopIntent.setAction(ScreenRecordService.ACTION_STOP);
+            startService(stopIntent);
+        } else if (cmd.contains("record") || cmd.contains("start")) {
+            binding.btnRecordToggle.performClick();
+        } else if (cmd.contains("video") || cmd.contains("text")) {
+            startActivity(new Intent(this, ImageTextToVideoActivity.class));
+        } else if (cmd.contains("setting")) {
+            startActivity(new Intent(this, SettingsActivity.class));
+        } else {
+            Toast.makeText(this, "Heard: \"" + cmd + "\" (try: start recording, stop, text to video, settings)", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (voiceHelper != null) voiceHelper.destroy();
         mediaLoadExecutor.shutdownNow();
         if (ttvPreviewAnimator != null) {
             ttvPreviewAnimator.cancel();

@@ -1,5 +1,8 @@
 package com.example.screenrecorder.recorder;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
 import java.util.Locale;
 
 /**
@@ -26,6 +29,27 @@ public final class LocalContentAiHelper {
     }
 
     private LocalContentAiHelper() {
+    }
+
+    private static final String PREFS_NAME = "recorder_local_ai";
+
+    public static void recordSessionUsage(Context context, boolean isLive, boolean isPortrait) {
+        if (context == null) return;
+        final Context appCtx = context.getApplicationContext();
+        new Thread(() -> {
+            try {
+                SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                int liveCount = prefs.getInt("live_count", 0) + (isLive ? 1 : 0);
+                int studioCount = prefs.getInt("studio_count", 0) + (isLive ? 0 : 1);
+                int portraitCount = prefs.getInt("portrait_count", 0) + (isPortrait ? 1 : 0);
+                prefs.edit()
+                        .putInt("live_count", liveCount)
+                        .putInt("studio_count", studioCount)
+                        .putInt("portrait_count", portraitCount)
+                        .apply();
+            } catch (Exception ignored) {
+            }
+        }).start();
     }
 
     public static EncodingRecommendation recommendProfile(int screenWidth, int screenHeight, boolean isLiveStream) {
