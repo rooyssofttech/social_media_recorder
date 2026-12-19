@@ -28,19 +28,14 @@ public class SplashActivity extends AppCompatActivity {
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Fast subtle fade-in animation
-        AlphaAnimation fadeIn = new AlphaAnimation(0.2f, 1.0f);
-        fadeIn.setDuration(250);
-        binding.getRoot().startAnimation(fadeIn);
-
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            Intent intent = new Intent(SplashActivity.this, MainActivity.class);
-            if (getIntent() != null && getIntent().getData() != null) {
-                intent.setDataAndType(getIntent().getData(), getIntent().getType());
-                intent.setAction(getIntent().getAction());
-            }
-            startActivity(intent);
-            finish();
-        }, 250);
+        // Launch MainActivity immediately without artificial splash delay
+        Intent intent = new Intent(SplashActivity.this, MainActivity.class);
+        if (getIntent() != null && getIntent().getData() != null) {
+            intent.setDataAndType(getIntent().getData(), getIntent().getType());
+            intent.setAction(getIntent().getAction());
+        }
+        startActivity(intent);
+        finish();
+        overridePendingTransition(0, 0);
     }
 }
